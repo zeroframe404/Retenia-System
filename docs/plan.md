@@ -111,7 +111,7 @@ Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-
 
 ### Fase 0. Cimientos
 
-Estado: 0.1 en curso.
+Estado: 0.1 hecha; sigue la 0.2.
 
 - 0.1 Estructura del repositorio, normas de trabajo en CLAUDE.md y CI.
 - 0.2 Servidor e interfaz mínimos, conectados y adaptados al teléfono.
