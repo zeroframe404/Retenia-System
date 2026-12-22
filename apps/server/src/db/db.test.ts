@@ -118,7 +118,11 @@ describe.skipIf(!hasTestDatabase)("con PostgreSQL", () => {
 
   it("restaura una copia idéntica en otra base", async () => {
     await migrate(pool, await readMigrations());
-    await pool.query("INSERT INTO users (id, name) VALUES ($1, $2)", [ID, "Ñandú «日本»\n'\\"]);
+    await pool.query("INSERT INTO users (id, name, password_hash) VALUES ($1, $2, $3)", [
+      ID,
+      "Ñandú «日本»\n'\\",
+      "x",
+    ]);
     const file = await backup(url, dir, NOW);
 
     const copy = await createDatabase();

@@ -18,6 +18,8 @@
     "typecheck": "tsc --build",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm run test",
+    "account:create": "node --env-file-if-exists=.env apps/server/dist/auth/cli.js create",
+    "account:password": "node --env-file-if-exists=.env apps/server/dist/auth/cli.js password",
     "db:migrate": "node --env-file-if-exists=.env apps/server/dist/db/cli.js migrate",
     "db:backup": "node --env-file-if-exists=.env apps/server/dist/db/cli.js backup",
     "db:restore": "node --env-file-if-exists=.env apps/server/dist/db/cli.js restore"

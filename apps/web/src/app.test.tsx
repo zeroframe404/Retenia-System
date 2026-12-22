@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./app";
+import { SessionContext } from "./session-context";
 import { SettingsProvider } from "./settings-context";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -11,9 +12,11 @@ const fetchMock = vi.fn<typeof fetch>();
 function open(path = "/") {
   return render(
     <SettingsProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <SessionContext value={{ user: { name: "Ana" }, signOut: async () => true }}>
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+        </MemoryRouter>
+      </SessionContext>
     </SettingsProvider>,
   );
 }
