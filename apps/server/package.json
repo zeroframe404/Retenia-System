@@ -1,0 +1,11 @@
+{
+  "name": "@retenia/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10"
+  }
+}

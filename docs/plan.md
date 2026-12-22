@@ -4,11 +4,13 @@
 
 Retenia será una aplicación web, alojada en un VPS, que mide si dominas cada concepto y elige cómo practicarlo. Se construye en nueve fases. La 2 ya sirve para estudiar a diario, y la 7 completa la idea principal.
 
+> Los [requisitos, versión 2](https://claude.ai/artifact/Fk6s5GaKDRV2xpoek1aWRj), del 22 de diciembre de 2026, amplían este plan y agregan las fases 9 a 13. Todavía no están incorporados aquí.
+
 ## Decisiones pendientes
 
 El plan asume la opción indicada en cada punto. La segunda hace falta para publicar Retenia en la sub-fase 0.5; las demás pueden esperar.
 
-1. **¿Para quién es?** Asumo que primero la usas tú, con una sola cuenta y sin registro público ni pagos. Los datos se guardan por usuario desde el inicio, para poder abrirla a otros después.
+1. **¿Para quién es?** Decidido el 22 de diciembre de 2026: solo para Thomi, con una cuenta y sin registro público ni pagos. Los datos se guardan por usuario desde el inicio.
 2. **¿Qué VPS y qué dominio?** Asumo un VPS con Linux y Docker, y un dominio o subdominio que apunte a él. Falta saber el proveedor, la memoria y el dominio.
 3. **¿Qué tema usamos de prueba?** Asumo un tema tuyo real, con dos o tres documentos. Hace falta para la fase 3.
 4. **¿Puede la IA leer tus documentos?** Asumo que sí: usa tu propia clave, guardada en el servidor, y envía solo los pasajes necesarios. Hace falta para la fase 4.
@@ -111,10 +113,10 @@ Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-
 
 ### Fase 0. Cimientos
 
-Estado: 0.1 hecha; sigue la 0.2.
+Estado: 0.1 y 0.2 hechas; sigue la 0.3.
 
 - 0.1 Estructura del repositorio, normas de trabajo en CLAUDE.md y CI.
-- 0.2 Servidor e interfaz mínimos, conectados y adaptados al teléfono.
+- 0.2 Servidor e interfaz mínimos, conectados y adaptados al teléfono, en español e inglés.
 - 0.3 PostgreSQL con migraciones, copia de seguridad y restauración.
 - 0.4 Inicio de sesión con una cuenta, sin registro público.
 - 0.5 Publicación en el VPS con HTTPS, copias diarias fuera del servidor y vuelta a la versión anterior.
