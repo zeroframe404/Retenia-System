@@ -47,6 +47,15 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
+  it("distingue una base de datos caída de un servidor caído", async () => {
+    fetchMock.mockImplementation(async () =>
+      Response.json({ status: "no_database" }, { status: 503 }),
+    );
+    open();
+    expect(await screen.findByText("La base de datos no responde")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
+  });
+
   it("no da por buena una respuesta que no sea de Retenia", async () => {
     fetchMock.mockImplementation(async () => new Response("<html></html>"));
     open();

@@ -4,6 +4,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 
 export interface AppOptions {
+  isDatabaseReady: () => Promise<boolean>;
   /** Carpeta con la interfaz ya compilada. Sin ella solo responde la API. */
   webRoot?: string;
   logger?: boolean;
@@ -13,7 +14,7 @@ function isApiUrl(url: string): boolean {
   return /^\/api(?:[/?]|$)/.test(url);
 }
 
-export async function buildApp(options: AppOptions = {}): Promise<FastifyInstance> {
+export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ?? false });
 
   // Caddy se encarga del HTTPS (sub-fase 0.5). Forzarlo aquí impediría abrir
@@ -25,7 +26,8 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
 
   app.get("/api/health", async (_request, reply) => {
     reply.header("cache-control", "no-store");
-    return { status: "ok" };
+    if (await options.isDatabaseReady()) return { status: "ok" };
+    return reply.code(503).send({ status: "no_database" });
   });
 
   const hasWeb = options.webRoot !== undefined && existsSync(options.webRoot);

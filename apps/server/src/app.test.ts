@@ -6,13 +6,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
 
 const page = { accept: "text/html" };
+const isDatabaseReady = async () => true;
 let webRoot: string;
 let app: FastifyInstance;
 
 beforeAll(async () => {
   webRoot = await mkdtemp(join(tmpdir(), "retenia-"));
   await writeFile(join(webRoot, "index.html"), "<title>Retenia</title>");
-  app = await buildApp({ webRoot });
+  app = await buildApp({ webRoot, isDatabaseReady });
 });
 
 afterAll(async () => {
@@ -26,6 +27,14 @@ describe("buildApp", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ status: "ok" });
     expect(response.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("avisa si no llega a la base de datos", async () => {
+    const broken = await buildApp({ isDatabaseReady: async () => false });
+    const response = await broken.inject("/api/health");
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toEqual({ status: "no_database" });
+    await broken.close();
   });
 
   it.each(["/", "/ajustes", "/una/ruta?x=1"])("entrega la interfaz en %s", async (url) => {
@@ -53,7 +62,7 @@ describe("buildApp", () => {
   });
 
   it("arranca aunque la interfaz no esté compilada", async () => {
-    const apiOnly = await buildApp({ webRoot: join(webRoot, "no-existe") });
+    const apiOnly = await buildApp({ webRoot: join(webRoot, "no-existe"), isDatabaseReady });
     expect((await apiOnly.inject("/api/health")).statusCode).toBe(200);
     expect((await apiOnly.inject({ url: "/", headers: page })).statusCode).toBe(404);
     await apiOnly.close();

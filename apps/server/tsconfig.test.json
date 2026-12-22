@@ -1,6 +1,16 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "noEmit": true, "types": ["node"] },
-  "include": ["src/**/*.test.ts"],
-  "references": [{ "path": "." }]
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.test.ts", "src/db/test-database.ts"],
+  "references": [
+    {
+      "path": "."
+    },
+    {
+      "path": "../../packages/core"
+    }
+  ]
 }

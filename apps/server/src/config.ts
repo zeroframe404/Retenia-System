@@ -1,6 +1,8 @@
 export interface Config {
   host: string;
   port: number;
+  databaseUrl: string;
+  backupDir: string;
 }
 
 /** Lee la configuración del entorno y falla al arrancar si no es válida. */
@@ -10,6 +12,16 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!/^\d+$/.test(rawPort) || port < 1 || port > 65535) {
     throw new Error(`PORT debe ser un número entre 1 y 65535, y es "${rawPort}"`);
   }
-  // Mientras no haya inicio de sesión, solo se abre desde el propio equipo.
-  return { host: env.HOST || "127.0.0.1", port };
+  const databaseUrl = env.DATABASE_URL ?? "";
+  // No se muestra el valor recibido porque puede contener la contraseña.
+  if (!/^postgres(ql)?:\/\/[^/]+\/.+/.test(databaseUrl) || !URL.canParse(databaseUrl)) {
+    throw new Error("DATABASE_URL debe tener la forma postgres://usuario:clave@servidor:5432/base");
+  }
+  return {
+    // Mientras no haya inicio de sesión, solo se abre desde el propio equipo.
+    host: env.HOST || "127.0.0.1",
+    port,
+    databaseUrl,
+    backupDir: env.BACKUP_DIR || "backups",
+  };
 }
