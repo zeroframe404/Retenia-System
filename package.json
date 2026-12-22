@@ -10,14 +10,17 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "tsc --build && concurrently --kill-others --names tipos,servidor,web \"tsc --build --watch --preserveWatchOutput\" \"node --watch apps/server/dist/main.js\" \"npm run dev -w @retenia/web\"",
+    "dev": "tsc --build && concurrently --kill-others --names tipos,servidor,web \"tsc --build --watch --preserveWatchOutput\" \"node --env-file-if-exists=.env --watch apps/server/dist/main.js\" \"npm run dev -w @retenia/web\"",
     "build": "tsc --build && npm run build -w @retenia/web",
-    "start": "node apps/server/dist/main.js",
+    "start": "node --env-file-if-exists=.env apps/server/dist/main.js",
     "lint": "biome ci .",
     "format": "biome check --write .",
     "typecheck": "tsc --build",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "db:migrate": "node --env-file-if-exists=.env apps/server/dist/db/cli.js migrate",
+    "db:backup": "node --env-file-if-exists=.env apps/server/dist/db/cli.js backup",
+    "db:restore": "node --env-file-if-exists=.env apps/server/dist/db/cli.js restore"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

@@ -1,0 +1,15 @@
+# Base de datos para programar en tu equipo. La del VPS llega en la sub-fase 0.5.
+name: retenia-dev
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: retenia
+      POSTGRES_PASSWORD: retenia
+      POSTGRES_DB: retenia
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - data:/var/lib/postgresql
+volumes:
+  data:

@@ -11,9 +11,11 @@ Aplicación web de estudio, alojada en un VPS, que mide si dominas cada concepto
 ## Comandos
 
 - `npm ci` instala las dependencias (Node 26, ver `.nvmrc`).
+- `docker compose -f compose.dev.yaml up -d` enciende la base de datos. Antes, copia `.env.example` como `.env`.
 - `npm run dev` abre la app en http://localhost:5173 y se actualiza al guardar.
 - `npm run build` y luego `npm start` la abren como en el servidor, en http://localhost:3000. `HOST` y `PORT` cambian la dirección.
-- `npm run check` ejecuta estilo, tipos y pruebas, igual que el CI.
+- `npm run db:migrate`, `npm run db:backup` y `npm run db:restore -- <archivo>` manejan la base. Requieren haber compilado, y las copias usan `pg_dump` y `pg_restore`.
+- `npm run check` ejecuta estilo, tipos y pruebas, igual que el CI. Las pruebas con base de datos solo corren si `TEST_DATABASE_URL` apunta a un PostgreSQL cuyo usuario pueda crear bases.
 - `npm run format` corrige el estilo.
 - `npx vitest run packages/core/src/id.test.ts` ejecuta un solo archivo de pruebas.
 
@@ -26,6 +28,7 @@ Aplicación web de estudio, alojada en un VPS, que mide si dominas cada concepto
 ## Reglas
 
 - Los identificadores son UUIDv7 creados con `createId`, para poder crearlos sin conexión.
+- Los cambios de base van en `apps/server/migrations`, en un archivo nuevo. Una migración ya fusionada no se edita. Al arrancar, el servidor hace una copia y aplica las pendientes.
 - Los intentos de estudio nunca se modifican ni se borran. El dominio se calcula a partir de ellos.
 - Todo dato pertenece a un usuario, aunque por ahora haya una sola cuenta.
 - Todo contenido generado por IA cita un pasaje que existe literalmente en la fuente.

@@ -6,6 +6,11 @@
   "dependencies": {
     "@fastify/helmet": "^13.2.1",
     "@fastify/static": "^11.0.0",
-    "fastify": "^5.12.10"
+    "@retenia/core": "^0.0.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
   }
 }
