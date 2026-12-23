@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { Choice } from "./choice";
 import { languageNames, languages } from "./messages";
+import { useSession } from "./session-context";
 import { textSizes, themes } from "./settings";
 import { useSettings } from "./settings-context";
 import { usePageTitle } from "./use-page-title";
@@ -34,36 +37,29 @@ export function SettingsPage() {
         value={settings.textSize}
         onChange={(textSize) => update({ textSize })}
       />
+      <Account />
     </section>
   );
 }
 
-interface ChoiceProps<T extends string> {
-  name: string;
-  legend: string;
-  options: readonly T[];
-  label: (option: T) => string;
-  value: T;
-  onChange: (option: T) => void;
-}
-
-function Choice<T extends string>(props: ChoiceProps<T>) {
+function Account() {
+  const { t } = useSettings();
+  const { user, signOut } = useSession();
+  const [failed, setFailed] = useState(false);
   return (
-    <fieldset className="choice">
-      <legend>{props.legend}</legend>
-      <div className="options">
-        {props.options.map((option) => (
-          <label key={option}>
-            <input
-              type="radio"
-              name={props.name}
-              checked={option === props.value}
-              onChange={() => props.onChange(option)}
-            />
-            {props.label(option)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className="account">
+      <h2>{t("settings.account")}</h2>
+      <p>
+        {t("settings.signedInAs")} <strong>{user.name}</strong>
+      </p>
+      <button type="button" className="button" onClick={async () => setFailed(!(await signOut()))}>
+        {t("settings.signOut")}
+      </button>
+      {failed && (
+        <p className="error" role="alert">
+          {t("settings.signOut.error")}
+        </p>
+      )}
+    </div>
   );
 }

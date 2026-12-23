@@ -23,12 +23,15 @@ Hacen falta [Node 26](https://nodejs.org/) y [Docker](https://www.docker.com/pro
 docker compose -f compose.dev.yaml up -d
 npm ci
 npm run build
+npm run account:create
 npm start
 ```
 
 Después entra a http://localhost:3000. Para cerrarla, pulsa Ctrl+C.
 
-Mientras no haya inicio de sesión, Retenia solo se abre desde la misma computadora.
+`account:create` pide tu nombre y una clave de 12 caracteres o más. Solo hace falta la primera vez. Si olvidas la clave, `npm run account:password` pone otra.
+
+Hasta que haya HTTPS, Retenia solo se abre desde la misma computadora.
 
 ## Copias de seguridad
 

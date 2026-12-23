@@ -1,12 +1,13 @@
 import { readConfig } from "../config.js";
 import { backup, restore } from "./backup.js";
-import { migrate, readMigrations } from "./migrate.js";
 import { createPool } from "./pool.js";
+import { migrateWithBackup } from "./setup.js";
 
 const USAGE = "Uso: db:migrate | db:backup | db:restore -- <archivo>";
 
 async function main([command, file]: string[]): Promise<string> {
-  const { databaseUrl, backupDir } = readConfig(process.env);
+  const config = readConfig(process.env);
+  const { databaseUrl, backupDir } = config;
   if (command === "backup") {
     return `Copia guardada en ${await backup(databaseUrl, backupDir, new Date())}`;
   }
@@ -17,11 +18,7 @@ async function main([command, file]: string[]): Promise<string> {
   if (command === "migrate") {
     const pool = createPool(databaseUrl);
     try {
-      const names = await migrate(pool, await readMigrations(), {
-        beforeChange: async () => {
-          await backup(databaseUrl, backupDir, new Date());
-        },
-      });
+      const names = await migrateWithBackup(pool, config);
       return names.length > 0 ? `Aplicadas: ${names.join(", ")}` : "No hay migraciones pendientes";
     } finally {
       await pool.end();

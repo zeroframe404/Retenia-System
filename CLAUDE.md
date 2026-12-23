@@ -15,6 +15,7 @@ Aplicación web de estudio, alojada en un VPS, que mide si dominas cada concepto
 - `npm run dev` abre la app en http://localhost:5173 y se actualiza al guardar.
 - `npm run build` y luego `npm start` la abren como en el servidor, en http://localhost:3000. `HOST` y `PORT` cambian la dirección.
 - `npm run db:migrate`, `npm run db:backup` y `npm run db:restore -- <archivo>` manejan la base. Requieren haber compilado, y las copias usan `pg_dump` y `pg_restore`.
+- `npm run account:create` crea la única cuenta y `npm run account:password` cambia su clave y cierra las sesiones.
 - `npm run check` ejecuta estilo, tipos y pruebas, igual que el CI. Las pruebas con base de datos solo corren si `TEST_DATABASE_URL` apunta a un PostgreSQL cuyo usuario pueda crear bases.
 - `npm run format` corrige el estilo.
 - `npx vitest run packages/core/src/id.test.ts` ejecuta un solo archivo de pruebas.
@@ -29,6 +30,7 @@ Aplicación web de estudio, alojada en un VPS, que mide si dominas cada concepto
 
 - Los identificadores son UUIDv7 creados con `createId`, para poder crearlos sin conexión.
 - Los cambios de base van en `apps/server/migrations`, en un archivo nuevo. Una migración ya fusionada no se edita. Al arrancar, el servidor hace una copia y aplica las pendientes.
+- Toda ruta de `/api` exige sesión, salvo las marcadas con `config: { public: true }`. No existe registro desde la web.
 - Los intentos de estudio nunca se modifican ni se borran. El dominio se calcula a partir de ellos.
 - Todo dato pertenece a un usuario, aunque por ahora haya una sola cuenta.
 - Todo contenido generado por IA cita un pasaje que existe literalmente en la fuente.

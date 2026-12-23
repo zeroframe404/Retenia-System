@@ -10,6 +10,7 @@ describe("readConfig", () => {
       port: 3000,
       databaseUrl: DATABASE_URL,
       backupDir: "backups",
+      trustProxy: false,
     });
   });
 

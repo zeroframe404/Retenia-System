@@ -3,6 +3,7 @@ export interface Config {
   port: number;
   databaseUrl: string;
   backupDir: string;
+  trustProxy: boolean;
 }
 
 /** Lee la configuración del entorno y falla al arrancar si no es válida. */
@@ -18,10 +19,11 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     throw new Error("DATABASE_URL debe tener la forma postgres://usuario:clave@servidor:5432/base");
   }
   return {
-    // Mientras no haya inicio de sesión, solo se abre desde el propio equipo.
+    // Sin HTTPS la clave viajaría a la vista, así que solo se abre desde el propio equipo.
     host: env.HOST || "127.0.0.1",
     port,
     databaseUrl,
     backupDir: env.BACKUP_DIR || "backups",
+    trustProxy: env.TRUST_PROXY === "true",
   };
 }
