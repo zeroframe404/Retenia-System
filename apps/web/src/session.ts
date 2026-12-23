@@ -3,7 +3,8 @@ export interface User {
 }
 
 export type SessionState =
-  { status: "loading" | "signedOut" | "noAccount" | "failed" } | { status: "signedIn"; user: User };
+  | { status: "loading" | "signedOut" | "noAccount" | "failed" }
+  | { status: "signedIn"; user: User; local: boolean };
 
 export type SignInError = "credentials" | "attempts" | "server";
 
@@ -22,7 +23,10 @@ async function readUser(response: Response): Promise<User> {
 export async function loadSession(): Promise<SessionState> {
   try {
     const response = await request();
-    if (response.ok) return { status: "signedIn", user: await readUser(response) };
+    if (response.ok) {
+      const { user, local } = (await response.json()) as { user: User; local?: boolean };
+      return { status: "signedIn", user, local: local === true };
+    }
     if (response.status !== 401) return { status: "failed" };
     const body = (await response.json()) as { error: string };
     return { status: body.error === "no_account" ? "noAccount" : "signedOut" };

@@ -61,7 +61,7 @@ function ServerStatusLine() {
   return (
     <div className="server" data-status={status}>
       <span role="status">{t(`server.${status}`)}</span>
-      {(status === "offline" || status === "noDatabase") && (
+      {status === "offline" && (
         <button type="button" onClick={retry}>
           {t("server.retry")}
         </button>

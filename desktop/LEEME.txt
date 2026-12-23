@@ -1,0 +1,14 @@
+RETENIA
+
+Abrir: doble clic en "Abrir Retenia". Se abre en tu navegador.
+Apagar: cierra la ventana negra que queda abierta.
+
+Tus datos no están en esta carpeta. Están en:
+  %LOCALAPPDATA%\Retenia
+Puedes pegar esa dirección en la barra del Explorador de archivos.
+
+Copias: Retenia guarda una por día, al abrirse, en la carpeta "copias"
+de esa misma dirección, y conserva las 30 más recientes.
+
+Restaurar: cierra Retenia y arrastra una copia sobre "Restaurar copia".
+Lo que tenías antes también queda guardado como copia.

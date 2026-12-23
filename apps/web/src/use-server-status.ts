@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type ServerStatus = "checking" | "online" | "offline" | "noDatabase";
+export type ServerStatus = "checking" | "online" | "offline";
 
 const TIMEOUT_MS = 5_000;
 const INTERVAL_MS = 30_000;
@@ -10,7 +10,6 @@ export async function checkServer(): Promise<ServerStatus> {
     const response = await fetch("/api/health", { signal: AbortSignal.timeout(TIMEOUT_MS) });
     const body: unknown = await response.json();
     if (typeof body !== "object" || body === null || !("status" in body)) return "offline";
-    if (body.status === "no_database") return "noDatabase";
     return response.ok && body.status === "ok" ? "online" : "offline";
   } catch {
     return "offline";

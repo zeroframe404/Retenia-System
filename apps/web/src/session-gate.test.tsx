@@ -17,8 +17,8 @@ function answer(status: number, body?: unknown) {
 function Private() {
   const { user, signOut } = useSession();
   return (
-    <button type="button" onClick={signOut}>
-      Privado de {user.name}
+    <button type="button" onClick={() => signOut?.()}>
+      {signOut ? "Privado" : "Local"} de {user.name}
     </button>
   );
 }
@@ -75,6 +75,12 @@ describe("SessionGate", () => {
     answer(200, { user: { name: "Ana" } });
     open();
     expect(await screen.findByText("Privado de Ana")).toBeTruthy();
+  });
+
+  it("en el uso local abre sin sesión que cerrar", async () => {
+    answer(200, { user: { name: "Retenia" }, local: true });
+    open();
+    expect(await screen.findByText("Local de Retenia")).toBeTruthy();
   });
 
   it.each([

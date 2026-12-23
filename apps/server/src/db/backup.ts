@@ -1,82 +1,84 @@
-import { execFile } from "node:child_process";
-import { access, mkdir, rename, rm } from "node:fs/promises";
-import { join } from "node:path";
-import { promisify } from "node:util";
-import pg from "pg";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { openDatabase } from "./database.js";
 
-const run = promisify(execFile);
+const DAY_MS = 24 * 60 * 60 * 1000;
+const KEEP = 30;
+const NAME = /^retenia-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$/;
 
-/** Los datos de conexión van por el entorno: como argumento se verían en la lista de procesos. */
-export function connectionEnv(databaseUrl: string): Record<string, string> {
-  const url = new URL(databaseUrl);
-  const env: Record<string, string> = {
-    PGHOST: url.hostname.replace(/^\[|\]$/g, ""),
-    PGPORT: url.port || "5432",
-    PGUSER: decodeURIComponent(url.username),
-    PGPASSWORD: decodeURIComponent(url.password),
-    PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
-  };
-  const sslMode = url.searchParams.get("sslmode");
-  if (sslMode) env.PGSSLMODE = sslMode;
-  return env;
-}
-
-async function runTool(tool: string, args: string[], databaseUrl?: string): Promise<void> {
-  const env = { ...process.env, ...(databaseUrl ? connectionEnv(databaseUrl) : {}) };
-  try {
-    await run(tool, args, { env, maxBuffer: 64 * 1024 * 1024 });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      throw new Error(`No se encontró ${tool}. Instala las herramientas de PostgreSQL`);
-    }
-    const detail = (error as { stderr?: string }).stderr?.trim();
-    throw new Error(`Falló ${tool}: ${detail || String(error)}`);
-  }
-}
-
-/** Copia toda la base en un archivo. Solo recibe su nombre final si se pudo leer entero. */
-export async function backup(databaseUrl: string, dir: string, now: Date): Promise<string> {
-  await mkdir(dir, { recursive: true, mode: 0o700 });
-  const file = join(dir, `retenia-${now.toISOString().replaceAll(/[:.]/g, "-")}.dump`);
+/** Copia la base aunque esté en uso. El archivo recibe su nombre final si quedó sano. */
+export function backup(db: DatabaseSync, dir: string, now: Date): string {
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `retenia-${now.toISOString().replaceAll(/[:.]/g, "-")}.db`);
   const partial = `${file}.partial`;
+  rmSync(partial, { force: true });
   try {
-    await runTool(
-      "pg_dump",
-      ["--format=custom", "--no-owner", "--no-privileges", `--file=${partial}`],
-      databaseUrl,
-    );
-    // Sin --dbname, pg_restore recorre el archivo sin tocar ninguna base.
-    await runTool("pg_restore", [
-      `--file=${process.platform === "win32" ? "NUL" : "/dev/null"}`,
-      partial,
-    ]);
-    await rename(partial, file);
+    db.prepare("VACUUM INTO ?").run(partial);
+    assertHealthy(partial);
+    renameSync(partial, file);
   } catch (error) {
-    await rm(partial, { force: true });
+    rmSync(partial, { force: true });
     throw error;
   }
   return file;
 }
 
-/** Restaura una copia en una base vacía. Nunca escribe sobre datos existentes. */
-export async function restore(databaseUrl: string, file: string): Promise<void> {
-  await access(file);
-  const client = new pg.Client({ connectionString: databaseUrl });
-  await client.connect();
-  try {
-    const result = await client.query(
-      "SELECT 1 FROM pg_class WHERE relnamespace = 'public'::regnamespace LIMIT 1",
-    );
-    if (result.rows.length > 0) {
-      throw new Error("La base de destino no está vacía. Crea una nueva y restaura en ella");
-    }
-  } finally {
-    await client.end();
+/** Hace una copia si la última tiene más de un día, y conserva las 30 más recientes. */
+export function backupIfDue(db: DatabaseSync, dir: string, now: Date): string | null {
+  const files = existsSync(dir) ? readdirSync(dir).filter((name) => NAME.test(name)) : [];
+  const last = Math.max(0, ...files.map(backupTime));
+  if (now.getTime() - last < DAY_MS) return null;
+  const file = backup(db, dir, now);
+  for (const old of files.sort().slice(0, Math.max(0, files.length + 1 - KEEP))) {
+    rmSync(join(dir, old));
   }
-  const { PGDATABASE } = connectionEnv(databaseUrl);
-  await runTool(
-    "pg_restore",
-    ["--single-transaction", "--exit-on-error", "--no-owner", `--dbname=${PGDATABASE}`, file],
-    databaseUrl,
-  );
+  return file;
+}
+
+function backupTime(name: string): number {
+  return Date.parse(name.replace(NAME, "$1T$2:$3:$4.$5Z"));
+}
+
+function assertHealthy(file: string): void {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const { integrity_check: result } = db.prepare("PRAGMA integrity_check").get() ?? {};
+    if (result !== "ok") throw new Error(`integrity_check: ${result}`);
+    db.prepare("SELECT version FROM schema_migrations").all();
+  } catch (error) {
+    throw new Error(`${file} no es una copia sana de Retenia`, { cause: error });
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Reemplaza la base por una copia, con Retenia cerrada. Lo que había se guarda
+ * antes como otra copia, y se devuelve dónde quedó.
+ */
+export function restore(
+  source: string,
+  databaseFile: string,
+  backupDir: string,
+  now: Date,
+): string | null {
+  if (!existsSync(source)) throw new Error(`No existe el archivo ${source}`);
+  assertHealthy(source);
+  mkdirSync(dirname(databaseFile), { recursive: true });
+  const incoming = `${databaseFile}.partial`;
+  copyFileSync(source, incoming);
+  let previous: string | null = null;
+  if (existsSync(databaseFile)) {
+    const db = openDatabase(databaseFile);
+    try {
+      previous = backup(db, backupDir, now);
+    } finally {
+      db.close();
+    }
+  }
+  // Son de la base anterior: junto a la restaurada la dañarían.
+  for (const suffix of ["-wal", "-shm"]) rmSync(databaseFile + suffix, { force: true });
+  renameSync(incoming, databaseFile);
+  return previous;
 }

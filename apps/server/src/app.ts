@@ -1,22 +1,23 @@
 import { existsSync } from "node:fs";
+import type { DatabaseSync } from "node:sqlite";
 import helmet from "@fastify/helmet";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
-import type { Pool } from "pg";
 import { isApiUrl, registerAuth } from "./auth/routes.js";
-import { isDatabaseReady } from "./db/pool.js";
 
 export interface AppOptions {
-  pool: Pool;
+  db: DatabaseSync;
+  /** Uso en la propia computadora, sin pedir nombre ni clave. */
+  local?: boolean;
   /** Carpeta con la interfaz ya compilada. Sin ella solo responde la API. */
   webRoot?: string;
-  logger?: boolean;
+  logger?: boolean | { level: string };
   /** Indica que delante hay un proxy propio que informa de la dirección y el HTTPS. */
   trustProxy?: boolean;
 }
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
-  const { pool } = options;
+  const { db, local = false } = options;
   const app = Fastify({
     logger: options.logger ?? false,
     // Solo se cree a un proxy del mismo equipo o de su red interna, como la de
@@ -32,19 +33,19 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     return reply.code(status).send({ error: code });
   });
 
-  // Caddy se encarga del HTTPS (sub-fase 0.5). Forzarlo aquí impediría abrir
+  // Caddy se encarga del HTTPS (sub-fase 0.6). Forzarlo aquí impediría abrir
   // Retenia desde el teléfono en la red de casa, que va por HTTP.
   await app.register(helmet, {
     strictTransportSecurity: false,
     contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
   });
 
-  await registerAuth(app, pool);
+  await registerAuth(app, { db, local });
 
   app.get("/api/health", { config: { public: true } }, async (_request, reply) => {
     reply.header("cache-control", "no-store");
-    if (await isDatabaseReady(pool)) return { status: "ok" };
-    return reply.code(503).send({ status: "no_database" });
+    db.prepare("SELECT 1").get();
+    return { app: "retenia", status: "ok" };
   });
 
   const hasWeb = options.webRoot !== undefined && existsSync(options.webRoot);

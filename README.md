@@ -15,26 +15,17 @@ npm run check
 
 Las normas de trabajo están en [CLAUDE.md](CLAUDE.md).
 
-## Abrirla en tu computadora
+## Usarla en Windows
 
-Hacen falta [Node 26](https://nodejs.org/) y [Docker](https://www.docker.com/products/docker-desktop/), que corre la base de datos. Copia `.env.example` con el nombre `.env` y, en la carpeta del repositorio:
+Hace falta [Node 26](https://nodejs.org/). En la carpeta de escritorio (`release/Retenia`), haz doble clic en «Abrir Retenia». Los datos y las copias diarias quedan en `%LOCALAPPDATA%\Retenia`, fuera de esa carpeta, así que actualizar la app no los toca. `LEEME.txt` explica cómo apagarla y cómo restaurar una copia.
+
+Para armar esa carpeta desde el código:
 
 ```
-docker compose -f compose.dev.yaml up -d
 npm ci
-npm run build
-npm run account:create
-npm start
+npm run release
 ```
 
-Después entra a http://localhost:3000. Para cerrarla, pulsa Ctrl+C.
+## Programar
 
-`account:create` pide tu nombre y una clave de 12 caracteres o más. Solo hace falta la primera vez. Si olvidas la clave, `npm run account:password` pone otra.
-
-Hasta que haya HTTPS, Retenia solo se abre desde la misma computadora.
-
-## Copias de seguridad
-
-`npm run db:backup` guarda una copia en la carpeta `backups`. Para restaurarla, crea una base vacía, pon su dirección en `DATABASE_URL` y ejecuta `npm run db:restore -- backups/<archivo>`. Retenia nunca restaura sobre una base con datos.
-
-Las copias usan `pg_dump` y `pg_restore`, que vienen con PostgreSQL. Su versión debe ser igual o mayor que la de la base.
+`npm ci` y después `npm run dev`. Los datos de prueba quedan en la carpeta `data`. El resto de los comandos está en `CLAUDE.md`.

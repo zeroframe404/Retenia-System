@@ -29,10 +29,14 @@ export function SessionGate({ children }: { children: ReactNode }) {
   switch (state.status) {
     case "signedIn":
       return (
-        <SessionContext value={{ user: state.user, signOut: leave }}>{children}</SessionContext>
+        <SessionContext value={{ user: state.user, signOut: state.local ? null : leave }}>
+          {children}
+        </SessionContext>
       );
     case "signedOut":
-      return <SignInPage onSignIn={(user) => setState({ status: "signedIn", user })} />;
+      return (
+        <SignInPage onSignIn={(user) => setState({ status: "signedIn", user, local: false })} />
+      );
     case "noAccount":
       return (
         <GateMessage name="login.noAccount" action="login.noAccount.retry" onAction={load}>

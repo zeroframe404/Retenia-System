@@ -1,10 +1,11 @@
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
+import { fileURLToPath } from "node:url";
 import { readConfig } from "../config.js";
-import { createPool } from "../db/pool.js";
-import { migrateWithBackup } from "../db/setup.js";
+import { prepareDatabase } from "../start.js";
 import { changePassword, createAccount } from "./accounts.js";
 
+const migrationsDir = fileURLToPath(new URL("../../migrations", import.meta.url));
 const isTerminal = process.stdin.isTTY === true;
 let hidden = false;
 const output = new Writable({
@@ -35,20 +36,19 @@ async function askPassword(): Promise<string> {
 
 async function main(command: string | undefined): Promise<string> {
   const config = readConfig(process.env);
-  const pool = createPool(config.databaseUrl);
+  const db = prepareDatabase(config, migrationsDir);
   try {
-    await migrateWithBackup(pool, config);
     if (command === "create") {
-      await createAccount(pool, await ask("Nombre para entrar: "), await askPassword());
+      await createAccount(db, await ask("Nombre para entrar: "), await askPassword());
       return "Cuenta creada. Ya puedes entrar a Retenia";
     }
     if (command === "password") {
-      await changePassword(pool, await askPassword());
+      await changePassword(db, await askPassword());
       return "Clave cambiada. Se cerraron todas las sesiones";
     }
     throw new Error("Uso: account:create | account:password");
   } finally {
-    await pool.end();
+    db.close();
   }
 }
 

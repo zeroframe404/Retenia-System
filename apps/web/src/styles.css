@@ -180,11 +180,11 @@ main:focus {
   background: var(--good);
 }
 
-.server:is([data-status="offline"], [data-status="noDatabase"]) {
+.server[data-status="offline"] {
   color: var(--bad);
 }
 
-.server:is([data-status="offline"], [data-status="noDatabase"]) span::before {
+.server[data-status="offline"] span::before {
   background: var(--bad);
 }
 

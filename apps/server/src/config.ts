@@ -1,10 +1,16 @@
+import { join } from "node:path";
+
 export interface Config {
   host: string;
   port: number;
-  databaseUrl: string;
+  databaseFile: string;
   backupDir: string;
   trustProxy: boolean;
+  /** Uso en la propia computadora, sin pedir nombre ni clave. */
+  local: boolean;
 }
+
+const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
 
 /** Lee la configuración del entorno y falla al arrancar si no es válida. */
 export function readConfig(env: Record<string, string | undefined>): Config {
@@ -13,17 +19,17 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!/^\d+$/.test(rawPort) || port < 1 || port > 65535) {
     throw new Error(`PORT debe ser un número entre 1 y 65535, y es "${rawPort}"`);
   }
-  const databaseUrl = env.DATABASE_URL ?? "";
-  // No se muestra el valor recibido porque puede contener la contraseña.
-  if (!/^postgres(ql)?:\/\/[^/]+\/.+/.test(databaseUrl) || !URL.canParse(databaseUrl)) {
-    throw new Error("DATABASE_URL debe tener la forma postgres://usuario:clave@servidor:5432/base");
-  }
+  const host = env.HOST || "127.0.0.1";
+  const dataDir = env.DATA_DIR || "data";
+  const trustProxy = env.TRUST_PROXY === "true";
   return {
-    // Sin HTTPS la clave viajaría a la vista, así que solo se abre desde el propio equipo.
-    host: env.HOST || "127.0.0.1",
+    host,
     port,
-    databaseUrl,
-    backupDir: env.BACKUP_DIR || "backups",
-    trustProxy: env.TRUST_PROXY === "true",
+    databaseFile: join(dataDir, "retenia.db"),
+    backupDir: join(dataDir, "copias"),
+    trustProxy,
+    // Si se puede llegar desde otro equipo, directamente o por un proxy, la
+    // clave es obligatoria y ninguna variable lo cambia.
+    local: LOOPBACK.has(host) && !trustProxy && env.REQUIRE_LOGIN !== "true",
   };
 }
