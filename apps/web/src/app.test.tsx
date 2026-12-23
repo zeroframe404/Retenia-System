@@ -9,10 +9,10 @@ import { SettingsProvider } from "./settings-context";
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function open(path = "/") {
+function open(path = "/", signOut: (() => Promise<boolean>) | null = null) {
   return render(
     <SettingsProvider>
-      <SessionContext value={{ user: { name: "Ana" }, signOut: async () => true }}>
+      <SessionContext value={{ user: { name: "Ana" }, signOut }}>
         <MemoryRouter initialEntries={[path]}>
           <App />
         </MemoryRouter>
@@ -50,15 +50,6 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
-  it("distingue una base de datos caída de un servidor caído", async () => {
-    fetchMock.mockImplementation(async () =>
-      Response.json({ status: "no_database" }, { status: 503 }),
-    );
-    open();
-    expect(await screen.findByText("La base de datos no responde")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
-  });
-
   it("no da por buena una respuesta que no sea de Retenia", async () => {
     fetchMock.mockImplementation(async () => new Response("<html></html>"));
     open();
@@ -83,6 +74,14 @@ describe("App", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Oscuro" }));
     await userEvent.click(screen.getByRole("radio", { name: "Muy grande" }));
     expect(document.documentElement.dataset).toMatchObject({ theme: "dark", textSize: "larger" });
+  });
+
+  it("solo ofrece cerrar sesión si hubo que entrar", () => {
+    open("/ajustes");
+    expect(screen.queryByText("Cerrar sesión")).toBeNull();
+    cleanup();
+    open("/ajustes", async () => true);
+    expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeTruthy();
   });
 
   it("explica que una página no existe", () => {

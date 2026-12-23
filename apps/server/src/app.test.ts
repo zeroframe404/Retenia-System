@@ -1,25 +1,26 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance } from "fastify";
-import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
 
 const page = { accept: "text/html" };
-// Estas pruebas no usan datos: basta con que la consulta de estado responda.
-const pool = { query: async () => ({ rows: [] }) } as unknown as Pool;
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE users (password_hash TEXT)");
 let webRoot: string;
 let app: FastifyInstance;
 
 beforeAll(async () => {
   webRoot = await mkdtemp(join(tmpdir(), "retenia-"));
   await writeFile(join(webRoot, "index.html"), "<title>Retenia</title>");
-  app = await buildApp({ webRoot, pool });
+  app = await buildApp({ webRoot, db });
 });
 
 afterAll(async () => {
   await app.close();
+  db.close();
   await rm(webRoot, { recursive: true });
 });
 
@@ -27,18 +28,8 @@ describe("buildApp", () => {
   it("informa de que el servidor funciona, sin guardar la respuesta en caché", async () => {
     const response = await app.inject("/api/health");
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ status: "ok" });
+    expect(response.json()).toEqual({ app: "retenia", status: "ok" });
     expect(response.headers["cache-control"]).toBe("no-store");
-  });
-
-  it("avisa si no llega a la base de datos", async () => {
-    const broken = await buildApp({
-      pool: { query: () => Promise.reject(new Error("caída")) } as unknown as Pool,
-    });
-    const response = await broken.inject("/api/health");
-    expect(response.statusCode).toBe(503);
-    expect(response.json()).toEqual({ status: "no_database" });
-    await broken.close();
   });
 
   it.each(["/", "/ajustes", "/una/ruta?x=1"])("entrega la interfaz en %s", async (url) => {
@@ -66,7 +57,7 @@ describe("buildApp", () => {
   });
 
   it("arranca aunque la interfaz no esté compilada", async () => {
-    const apiOnly = await buildApp({ webRoot: join(webRoot, "no-existe"), pool });
+    const apiOnly = await buildApp({ webRoot: join(webRoot, "no-existe"), db });
     expect((await apiOnly.inject("/api/health")).statusCode).toBe(200);
     expect((await apiOnly.inject({ url: "/", headers: page })).statusCode).toBe(404);
     await apiOnly.close();

@@ -3,7 +3,8 @@ import type { User } from "./session";
 
 export interface SessionContextValue {
   user: User;
-  signOut: () => Promise<boolean>;
+  /** Es nulo en el uso local, donde no hay sesión que cerrar. */
+  signOut: (() => Promise<boolean>) | null;
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null);

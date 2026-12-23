@@ -8,6 +8,7 @@ import { usePageTitle } from "./use-page-title";
 
 export function SettingsPage() {
   const { settings, update, t } = useSettings();
+  const { user, signOut } = useSession();
   usePageTitle(t("settings.title"));
   return (
     <section className="page">
@@ -37,20 +38,19 @@ export function SettingsPage() {
         value={settings.textSize}
         onChange={(textSize) => update({ textSize })}
       />
-      <Account />
+      {signOut && <Account name={user.name} signOut={signOut} />}
     </section>
   );
 }
 
-function Account() {
+function Account({ name, signOut }: { name: string; signOut: () => Promise<boolean> }) {
   const { t } = useSettings();
-  const { user, signOut } = useSession();
   const [failed, setFailed] = useState(false);
   return (
     <div className="account">
       <h2>{t("settings.account")}</h2>
       <p>
-        {t("settings.signedInAs")} <strong>{user.name}</strong>
+        {t("settings.signedInAs")} <strong>{name}</strong>
       </p>
       <button type="button" className="button" onClick={async () => setFailed(!(await signOut()))}>
         {t("settings.signOut")}

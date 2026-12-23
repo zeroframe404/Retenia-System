@@ -2,18 +2,18 @@
 
 > Copia del [documento del plan](https://claude.ai/artifact/TAHF1LFpMNZ1ESQEzZSpF7), del 21 de diciembre de 2026. Si algo cambia, se actualizan los dos.
 
-Retenia será una aplicación web, alojada en un VPS, que mide si dominas cada concepto y elige cómo practicarlo. Se construye en nueve fases. La 2 ya sirve para estudiar a diario, y la 7 completa la idea principal.
+Retenia es una aplicación web que se usa en la computadora de Thomi y mide si dominas cada concepto y elige cómo practicarlo. Se construye en nueve fases. La 2 ya sirve para estudiar a diario, y la 7 completa la idea principal.
 
 > Los [requisitos, versión 2](https://claude.ai/artifact/Fk6s5GaKDRV2xpoek1aWRj), del 22 de diciembre de 2026, amplían este plan y agregan las fases 9 a 13. Todavía no están incorporados aquí.
 
 ## Decisiones pendientes
 
-El plan asume la opción indicada en cada punto. La segunda hace falta para publicar Retenia en la sub-fase 0.5; las demás pueden esperar.
+El plan asume la opción indicada en cada punto.
 
 1. **¿Para quién es?** Decidido el 22 de diciembre de 2026: solo para Thomi, con una cuenta y sin registro público ni pagos. Los datos se guardan por usuario desde el inicio.
-2. **¿Qué VPS y qué dominio?** Asumo un VPS con Linux y Docker, y un dominio o subdominio que apunte a él. Falta saber el proveedor, la memoria y el dominio.
+2. **¿Dónde se usa?** Decidido el 23 de diciembre de 2026: en la computadora de Thomi, con Windows. La publicación en un VPS queda en pausa.
 3. **¿Qué tema usamos de prueba?** Asumo un tema tuyo real, con dos o tres documentos. Hace falta para la fase 3.
-4. **¿Puede la IA leer tus documentos?** Asumo que sí: usa tu propia clave, guardada en el servidor, y envía solo los pasajes necesarios. Hace falta para la fase 4.
+4. **¿Puede la IA leer tus documentos?** Asumo que sí: usa tu propia clave, guardada en tu computadora, y envía solo los pasajes necesarios. Hace falta para la fase 4.
 
 ## Alcance
 
@@ -25,7 +25,7 @@ La apuesta es otra: que el programa sepa qué te falta para dominar cada concept
 - **Mapa de requisitos.** Si fallas en derivadas por no dominar límites, Retenia te lleva a límites.
 - **Sesión dirigida.** Cada día combina métodos según tu punto débil y el tiempo que tengas.
 - **IA verificable.** Todo lo que genera cita el pasaje exacto de tu fuente, y tú lo apruebas.
-- **Datos tuyos.** Todo vive en tu servidor y se puede exportar.
+- **Datos tuyos.** Todo vive en tu computadora y se puede exportar.
 
 Quedan fuera de este plan la colaboración en tiempo real, un mercado de mazos, los complementos de terceros y las clases con profesores.
 
@@ -80,20 +80,22 @@ Propongo estas reglas iniciales, que se ajustarán con tus datos:
 
 ## Tecnología y datos
 
-Retenia es una aplicación web escrita entera en TypeScript. Se abre desde el navegador, en la computadora o el teléfono, y corre en un VPS con Docker.
+Retenia es una aplicación web escrita entera en TypeScript. Se abre desde el navegador y corre en la propia computadora, sin Docker ni otros servicios. Claude elige la tecnología; si al medirla una pieza resulta lenta, solo esa pieza pasa a Rust o WebAssembly.
 
-| Pieza       | Elección                                                                | Motivo                                                       |
-| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Interfaz    | React y Vite                                                            | Ecosistema amplio y pruebas rápidas                          |
-| Servidor    | [Fastify](https://www.npmjs.com/package/fastify) sobre Node.js          | Mismo lenguaje que la interfaz y pocas piezas                |
-| Datos       | PostgreSQL                                                              | Admite varios usuarios y trae búsqueda de texto en español   |
-| Publicación | Docker Compose y Caddy                                                  | Se instala igual en cualquier VPS, y Caddy gestiona el HTTPS |
-| Editor      | [Tiptap](https://www.npmjs.com/package/@tiptap/core), sobre ProseMirror | Permite bloques propios, como conceptos y tarjetas           |
-| Repaso      | [ts-fsrs](https://www.npmjs.com/package/ts-fsrs)                        | Su versión 6 usa FSRS-7 por defecto, con licencia MIT        |
-| PDF         | [PDF.js](https://www.npmjs.com/package/pdfjs-dist)                      | Da el texto y su posición, necesarios para citar             |
-| IA          | API de Claude, detrás de una interfaz propia                            | Se puede cambiar de proveedor sin tocar el resto             |
+| Pieza      | Elección                                                                | Motivo                                                    |
+| ---------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Interfaz   | React y Vite                                                            | Ecosistema amplio y pruebas rápidas                       |
+| Servidor   | [Fastify](https://www.npmjs.com/package/fastify) sobre Node.js          | Mismo lenguaje que la interfaz y pocas piezas             |
+| Datos      | SQLite, incluido en Node                                                | Un solo archivo, sin instalar nada y sin demora de red    |
+| Escritorio | Carpeta con un archivo de servidor y accesos de Windows                 | Se abre con doble clic y se actualiza sin tocar los datos |
+| Editor     | [Tiptap](https://www.npmjs.com/package/@tiptap/core), sobre ProseMirror | Permite bloques propios, como conceptos y tarjetas        |
+| Repaso     | [ts-fsrs](https://www.npmjs.com/package/ts-fsrs)                        | Su versión 6 usa FSRS-7 por defecto, con licencia MIT     |
+| PDF        | [PDF.js](https://www.npmjs.com/package/pdfjs-dist)                      | Da el texto y su posición, necesarios para citar          |
+| IA         | API de Claude, detrás de una interfaz propia                            | Se puede cambiar de proveedor sin tocar el resto          |
 
-Usarla en la web tiene dos consecuencias. Tus datos quedan accesibles desde cualquier equipo sin sincronizar nada, pero hacen falta inicio de sesión, HTTPS y copias fuera del VPS. Además, estudiar sin conexión no funciona hasta la fase 8.
+SQLite reemplazó a PostgreSQL en la 0.5. PostgreSQL convenía para varios usuarios en un servidor, y exigía instalarlo o usar Docker. Con una sola persona, SQLite es más simple y rápido, y también sirve en un VPS. Su búsqueda de texto ignora acentos, pero no reduce las palabras a su raíz en español; se resolverá en la 1.4.
+
+En la propia computadora no se pide clave: Retenia solo acepta conexiones de ese equipo y rechaza a otras páginas web. Si algún día se publica, el inicio de sesión de la 0.4 es obligatorio. Usarla desde el teléfono necesita esa publicación o una conexión en la red de casa.
 
 La lógica de estudio va separada del servidor y de la interfaz, para poder probarla sola y reutilizarla en el teléfono sin conexión.
 
@@ -113,15 +115,16 @@ Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-
 
 ### Fase 0. Cimientos
 
-Estado: 0.1 a 0.4 hechas; sigue la 0.5.
+Estado: 0.1 a 0.5 hechas; sigue la fase 1. La 0.6 está en pausa.
 
 - 0.1 Estructura del repositorio, normas de trabajo en CLAUDE.md y CI.
 - 0.2 Servidor e interfaz mínimos, conectados y adaptados al teléfono, en español e inglés.
-- 0.3 PostgreSQL con migraciones, copia de seguridad y restauración.
+- 0.3 Base de datos con migraciones, copia de seguridad y restauración.
 - 0.4 Inicio de sesión con una cuenta, sin registro público.
-- 0.5 Publicación en el VPS con HTTPS, copias diarias fuera del servidor y vuelta a la versión anterior.
+- 0.5 Uso local en Windows: abrir con doble clic, sin instalar servicios, y copia diaria automática.
+- 0.6 En pausa: publicación en un VPS con HTTPS, copias diarias fuera del servidor y vuelta a la versión anterior.
 
-**Se cierra cuando** entras a Retenia desde tu dominio, creas un dato, el servidor se reinicia y sigue ahí. Sin sesión no se ve nada, y una copia restaurada es idéntica a la original.
+**Se cierra cuando** abres Retenia con doble clic en tu computadora, la cierras, la vuelves a abrir y los datos siguen ahí. Una copia restaurada es idéntica a la original.
 
 ### Fase 1. Notas y conceptos
 
@@ -203,4 +206,4 @@ El mayor riesgo es construir mucho antes de estudiar con ello. Por eso la fase 2
 | Cambiar el modelo de datos con historial real      | Migraciones probadas y copia automática antes de cada una                                                                                                                                                |
 | El uso sin conexión llega tarde y obliga a rehacer | Identificadores únicos y registro de intentos inmutable desde el inicio                                                                                                                                  |
 
-Al estar en internet se suman dos riesgos. Contra accesos ajenos: sesión obligatoria, HTTPS, límite de intentos y actualizaciones de seguridad. Contra la pérdida del VPS: copias diarias en otro lugar y una restauración ensayada antes de cerrar la fase 0.
+En local, el mayor riesgo es perder la computadora o su disco: las copias diarias están en el mismo equipo, así que conviene llevar una a otro lugar de vez en cuando. Si se publica, se suman los accesos ajenos: sesión obligatoria, HTTPS, límite de intentos y actualizaciones de seguridad.

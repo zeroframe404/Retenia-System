@@ -1,34 +1,34 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readConfig } from "./config.js";
 
-const DATABASE_URL = "postgres://ana:secreta@db:5432/retenia";
-
 describe("readConfig", () => {
-  it("por defecto solo se abre desde el propio equipo", () => {
-    expect(readConfig({ DATABASE_URL })).toEqual({
+  it("por defecto es para usar en la propia computadora", () => {
+    expect(readConfig({})).toEqual({
       host: "127.0.0.1",
       port: 3000,
-      databaseUrl: DATABASE_URL,
-      backupDir: "backups",
+      databaseFile: join("data", "retenia.db"),
+      backupDir: join("data", "copias"),
       trustProxy: false,
+      local: true,
     });
   });
 
   it("toma los valores del entorno", () => {
-    const env = { DATABASE_URL, HOST: "0.0.0.0", PORT: "8080", BACKUP_DIR: "/copias" };
-    expect(readConfig(env)).toMatchObject({ host: "0.0.0.0", port: 8080, backupDir: "/copias" });
+    const config = readConfig({ PORT: "8080", DATA_DIR: "datos" });
+    expect(config).toMatchObject({ port: 8080, databaseFile: join("datos", "retenia.db") });
+  });
+
+  it.each([
+    { HOST: "0.0.0.0" },
+    { HOST: "192.168.1.5" },
+    { TRUST_PROXY: "true" },
+    { REQUIRE_LOGIN: "true" },
+  ])("pide entrar con %j", (env) => {
+    expect(readConfig(env).local).toBe(false);
   });
 
   it.each(["", "0", "65536", "80a", "-1", "1.5"])("rechaza el puerto «%s»", (PORT) => {
-    expect(() => readConfig({ DATABASE_URL, PORT })).toThrow("PORT");
+    expect(() => readConfig({ PORT })).toThrow("PORT");
   });
-
-  it.each([undefined, "", "mysql://ana:secreta@db/x", "postgres://ana:secreta@db"])(
-    "rechaza la base de datos «%s» sin mostrar la clave",
-    (url) => {
-      const read = () => readConfig({ DATABASE_URL: url });
-      expect(read).toThrow("DATABASE_URL");
-      expect(read).not.toThrow("secreta");
-    },
-  );
 });

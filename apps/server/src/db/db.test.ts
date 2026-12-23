@@ -1,167 +1,165 @@
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createId } from "@retenia/core";
-import type { Pool } from "pg";
+import type { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { backup, connectionEnv, restore } from "./backup.js";
+import { backup, backupIfDue, restore } from "./backup.js";
+import { openDatabase } from "./database.js";
 import { type Migration, migrate, readMigrations } from "./migrate.js";
-import { createPool, isDatabaseReady } from "./pool.js";
-import { createTestDatabase, hasTestDatabase, type TestDatabase } from "./test-database.js";
 
+const REAL = fileURLToPath(new URL("../../migrations", import.meta.url));
 const NOW = new Date("2026-12-22T16:00:00.000Z");
-const ID = createId(NOW.getTime(), new Uint8Array(10));
+const HOUR_MS = 60 * 60 * 1000;
+const after = (hours: number) => new Date(NOW.getTime() + hours * HOUR_MS);
+
+let dir: string;
+let file: string;
+let copies: string;
+const open: DatabaseSync[] = [];
+
+function openTest(path: string): DatabaseSync {
+  const db = openDatabase(path);
+  open.push(db);
+  return db;
+}
 
 function fake(version: number, sql: string): Migration {
   return { version, name: `${version}.sql`, sql, checksum: sql };
 }
 
-describe("connectionEnv", () => {
-  it("descifra los caracteres especiales de la clave", () => {
-    expect(connectionEnv("postgres://ana:a%40b%2Fc@db/retenia?sslmode=require")).toEqual({
-      PGHOST: "db",
-      PGPORT: "5432",
-      PGUSER: "ana",
-      PGPASSWORD: "a@b/c",
-      PGDATABASE: "retenia",
-      PGSSLMODE: "require",
-    });
-  });
+function tables(db: DatabaseSync): unknown[] {
+  return db
+    .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND length(name) = 1")
+    .all()
+    .map((row) => row.name);
+}
+
+function dump(db: DatabaseSync): unknown {
+  const schema = db.prepare("SELECT name, sql FROM sqlite_schema ORDER BY name").all();
+  const read = (table: string) => db.prepare(`SELECT * FROM ${table}`).all();
+  return { schema, users: read("users"), migrations: read("schema_migrations") };
+}
+
+function addUser(db: DatabaseSync, name: string): void {
+  db.prepare("INSERT INTO users (id, name, created_at) VALUES (?, ?, 0)").run(name, name);
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "retenia-"));
+  file = join(dir, "datos", "retenia.db");
+  copies = join(dir, "copias");
+});
+
+afterEach(() => {
+  // Windows no deja borrar una base abierta.
+  for (const db of open.splice(0)) if (db.isOpen) db.close();
+  rmSync(dir, { recursive: true });
 });
 
 describe("readMigrations", () => {
-  let dir: string;
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "retenia-"));
-  });
-  afterEach(() => rm(dir, { recursive: true }));
-
-  it("da la misma huella con fines de línea de Windows", async () => {
-    await writeFile(join(dir, "0001_a.sql"), "SELECT 1;\nSELECT 2;\n");
-    const [unix] = await readMigrations(dir);
-    await writeFile(join(dir, "0001_a.sql"), "SELECT 1;\r\nSELECT 2;\r\n");
-    expect((await readMigrations(dir))[0]).toEqual(unix);
+  it("da la misma huella con fines de línea de Windows", () => {
+    writeFileSync(join(dir, "0001_a.sql"), "SELECT 1;\nSELECT 2;\n");
+    const [unix] = readMigrations(dir);
+    writeFileSync(join(dir, "0001_a.sql"), "SELECT 1;\r\nSELECT 2;\r\n");
+    expect(readMigrations(dir)[0]).toEqual(unix);
   });
 
-  it.each(["0002_salto.sql", "1_corto.sql"])("rechaza el nombre %s", async (file) => {
-    await writeFile(join(dir, file), "");
-    await expect(readMigrations(dir)).rejects.toThrow(file);
+  it.each(["0002_salto.sql", "1_corto.sql"])("rechaza el nombre %s", (name) => {
+    writeFileSync(join(dir, name), "");
+    expect(() => readMigrations(dir)).toThrow(name);
   });
 });
 
-describe.skipIf(!hasTestDatabase)("con PostgreSQL", () => {
-  const databases: TestDatabase[] = [];
-  const pools: Pool[] = [];
-  let dir: string;
-  let url: string;
-  let pool: Pool;
-
-  async function createDatabase() {
-    const database = await createTestDatabase();
-    databases.push(database);
-    const created = createPool(database.url);
-    created.on("error", () => {});
-    pools.push(created);
-    return { url: database.url, pool: created };
-  }
-
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "retenia-"));
-    ({ url, pool } = await createDatabase());
+describe("migrate", () => {
+  it("aplica las migraciones reales una sola vez, aunque haya dos procesos", () => {
+    const migrations = readMigrations(REAL);
+    expect(migrate(openTest(file), migrations)).toEqual(migrations.map(({ name }) => name));
+    expect(migrate(openTest(file), migrations)).toEqual([]);
   });
 
-  afterEach(async () => {
-    await Promise.all(pools.splice(0).map((open) => open.end()));
-    await Promise.all(databases.splice(0).map((database) => database.drop()));
-    await rm(dir, { recursive: true });
+  it("deshace entera una migración que falla y conserva las anteriores", () => {
+    const db = openTest(file);
+    const bad = fake(2, "CREATE TABLE b (n INTEGER); SELECT * FROM no_existe");
+    expect(() => migrate(db, [fake(1, "CREATE TABLE a (n INTEGER)"), bad])).toThrow("2.sql");
+    expect(tables(db)).toEqual(["a"]);
   });
 
-  it("aplica las migraciones reales una sola vez", async () => {
-    const migrations = await readMigrations();
-    expect(await migrate(pool, migrations)).toEqual(migrations.map(({ name }) => name));
-    expect(await migrate(pool, migrations)).toEqual([]);
+  it("rechaza una migración ya aplicada que cambió, y una base más nueva", () => {
+    const db = openTest(file);
+    migrate(db, [fake(1, "SELECT 1")]);
+    expect(() => migrate(db, [fake(1, "SELECT 2")])).toThrow("cambió");
+    expect(() => migrate(db, [])).toThrow("más nueva");
   });
 
-  it("no migra dos veces si arrancan dos servidores a la vez", async () => {
-    const migrations = await readMigrations();
-    const results = await Promise.all([migrate(pool, migrations), migrate(pool, migrations)]);
-    expect(results.flat()).toHaveLength(migrations.length);
-  });
-
-  it("deshace entera una migración que falla y conserva las anteriores", async () => {
-    const good = fake(1, "CREATE TABLE buena (n int)");
-    const bad = fake(2, "CREATE TABLE a_medias (n int); SELECT 1/0");
-    await expect(migrate(pool, [good, bad])).rejects.toThrow("2.sql");
-    const { rows } = await pool.query("SELECT to_regclass('buena') b, to_regclass('a_medias') m");
-    expect(rows).toEqual([{ b: "buena", m: null }]);
-  });
-
-  it("rechaza una migración ya aplicada que cambió, y una base más nueva", async () => {
-    await migrate(pool, [fake(1, "SELECT 1")]);
-    await expect(migrate(pool, [fake(1, "SELECT 2")])).rejects.toThrow("cambió");
-    await expect(migrate(pool, [])).rejects.toThrow("más nueva");
-  });
-
-  it("hace una copia antes de cambiar una base en uso, y no migra si la copia falla", async () => {
-    const beforeChange = vi.fn(async () => {});
-    const first = fake(1, "CREATE TABLE a (n int)");
-    const second = fake(2, "CREATE TABLE b (n int)");
-    await migrate(pool, [first], { beforeChange });
+  it("copia antes de cambiar una base en uso, y no migra si la copia falla", () => {
+    const db = openTest(file);
+    const beforeChange = vi.fn();
+    const first = fake(1, "CREATE TABLE a (n INTEGER)");
+    const second = fake(2, "CREATE TABLE b (n INTEGER)");
+    migrate(db, [first], beforeChange);
     expect(beforeChange).not.toHaveBeenCalled();
 
-    beforeChange.mockRejectedValueOnce(new Error("disco lleno"));
-    await expect(migrate(pool, [first, second], { beforeChange })).rejects.toThrow("disco lleno");
-    expect((await pool.query("SELECT to_regclass('b') b")).rows).toEqual([{ b: null }]);
+    beforeChange.mockImplementationOnce(() => {
+      throw new Error("disco lleno");
+    });
+    expect(() => migrate(db, [first, second], beforeChange)).toThrow("disco lleno");
+    expect(tables(db)).toEqual(["a"]);
+    expect(migrate(db, [first, second], beforeChange)).toEqual(["2.sql"]);
+  });
+});
 
-    expect(await migrate(pool, [first, second], { beforeChange })).toEqual(["2.sql"]);
+describe("copias", () => {
+  function openMigrated(): DatabaseSync {
+    const db = openTest(file);
+    migrate(db, readMigrations(REAL));
+    return db;
+  }
+
+  it("restaura una base idéntica y guarda lo que había", () => {
+    const db = openMigrated();
+    addUser(db, "Ñandú «日本»\n'\\");
+    const original = dump(db);
+    const copy = backup(db, copies, NOW);
+    addUser(db, "después");
+    db.close();
+
+    const previous = restore(copy, file, copies, after(1));
+    expect(dump(openTest(file))).toEqual(original);
+    expect(JSON.stringify(dump(openTest(previous ?? "")))).toContain("después");
   });
 
-  it("restaura una copia idéntica en otra base", async () => {
-    await migrate(pool, await readMigrations());
-    await pool.query("INSERT INTO users (id, name, password_hash) VALUES ($1, $2, $3)", [
-      ID,
-      "Ñandú «日本»\n'\\",
-      "x",
-    ]);
-    const file = await backup(url, dir, NOW);
+  it("restaura en una computadora sin datos", () => {
+    const db = openMigrated();
+    const copy = backup(db, copies, NOW);
+    const target = join(dir, "nueva", "retenia.db");
+    expect(restore(copy, target, copies, NOW)).toBeNull();
+    expect(dump(openTest(target))).toEqual(dump(db));
+  });
 
-    const copy = await createDatabase();
-    await restore(copy.url, file);
-    for (const query of [
-      "SELECT id, name, created_at::text FROM users",
-      "SELECT version, name, checksum, applied_at::text FROM schema_migrations ORDER BY version",
-      `SELECT table_name, column_name, data_type, is_nullable, column_default
-       FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2`,
-      `SELECT conrelid::regclass::text t, pg_get_constraintdef(oid) d FROM pg_constraint
-       WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2`,
-    ]) {
-      const original = (await pool.query(query)).rows;
-      expect(original.length).toBeGreaterThan(0);
-      expect((await copy.pool.query(query)).rows).toEqual(original);
+  it("no toca los datos si el archivo no es una copia sana", () => {
+    const db = openMigrated();
+    addUser(db, "Ana");
+    const original = dump(db);
+    db.close();
+    const bad = join(dir, "foto.db");
+    writeFileSync(bad, "esto no es una base de datos".repeat(50));
+    expect(() => restore(bad, file, copies, NOW)).toThrow("copia sana");
+    expect(() => restore(join(dir, "nada.db"), file, copies, NOW)).toThrow("No existe");
+    expect(dump(openTest(file))).toEqual(original);
+  });
+
+  it("copia una vez por día y conserva las 30 más recientes", () => {
+    const db = openMigrated();
+    expect(backupIfDue(db, copies, NOW)).not.toBeNull();
+    expect(backupIfDue(db, copies, after(23))).toBeNull();
+    writeFileSync(join(copies, "ajeno.txt"), "no se borra");
+    for (let day = 1; day <= 31; day += 1) {
+      expect(backupIfDue(db, copies, after(24 * day))).not.toBeNull();
     }
-    expect(await migrate(copy.pool, await readMigrations())).toEqual([]);
-  });
-
-  it("no restaura sobre una base con datos", async () => {
-    await migrate(pool, await readMigrations());
-    const file = await backup(url, dir, NOW);
-    await expect(restore(url, file)).rejects.toThrow("no está vacía");
-  });
-
-  it("no deja archivos a medias ni muestra la clave si la copia falla", async () => {
-    const wrong = new URL(url);
-    wrong.password = "clave-equivocada";
-    wrong.pathname = "/no_existe";
-    const error = await backup(wrong.href, dir, NOW).catch((reason: unknown) => reason);
-    expect(String(error)).toContain("pg_dump");
-    expect(String(error)).not.toContain("clave-equivocada");
-    expect(await readdir(dir)).toEqual([]);
-  });
-
-  it("detecta si la base responde", async () => {
-    expect(await isDatabaseReady(pool)).toBe(true);
-    const closed = createPool("postgres://x:x@127.0.0.1:1/x");
-    expect(await isDatabaseReady(closed)).toBe(false);
-    await closed.end();
+    const files = readdirSync(copies).sort();
+    expect(files).toHaveLength(31);
+    expect(files[0]).toBe("ajeno.txt");
+    expect(files[1]).toContain("2026-12-24");
   });
 });

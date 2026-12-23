@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
+import type { DatabaseSync } from "node:sqlite";
 import { createId } from "@retenia/core";
-import type { Pool } from "pg";
+import { transaction } from "../db/database.js";
 import {
   hashPassword,
   MAX_PASSWORD_LENGTH,
@@ -13,26 +14,45 @@ export interface User {
   name: string;
 }
 
-// Se compara contra esta clave si el nombre no existe, para tardar lo mismo.
-const decoy = hashPassword(randomBytes(16).toString("hex"));
+const LOCAL_NAME = "Retenia";
 
-export async function hasAccount(pool: Pool): Promise<boolean> {
-  const result = await pool.query("SELECT 1 FROM users LIMIT 1");
-  return result.rows.length > 0;
+// Se compara contra esta clave si el nombre no existe, para tardar lo mismo.
+let decoy: Promise<string> | undefined;
+
+function insertUser(db: DatabaseSync, name: string, passwordHash: string | null): User {
+  const user = { id: createId(Date.now(), randomBytes(10)), name };
+  db.prepare("INSERT INTO users (id, name, password_hash, created_at) VALUES (?, ?, ?, ?)").run(
+    user.id,
+    user.name,
+    passwordHash,
+    Date.now(),
+  );
+  return user;
+}
+
+export function hasAccount(db: DatabaseSync): boolean {
+  return db.prepare("SELECT 1 FROM users WHERE password_hash IS NOT NULL").get() !== undefined;
+}
+
+/** El dueño de los datos en el uso local. Es el mismo si después se le pone clave. */
+export function ensureLocalUser(db: DatabaseSync): User {
+  return transaction(db, () => {
+    const row = db.prepare("SELECT id, name FROM users").get() as User | undefined;
+    return row ? { id: row.id, name: row.name } : insertUser(db, LOCAL_NAME, null);
+  });
 }
 
 export async function findByCredentials(
-  pool: Pool,
+  db: DatabaseSync,
   name: string,
   password: string,
 ): Promise<User | null> {
-  const result = await pool.query<User & { password_hash: string }>(
-    "SELECT id, name, password_hash FROM users WHERE lower(name) = lower($1)",
-    [name.trim()],
-  );
-  const row = result.rows[0];
-  const valid = await verifyPassword(password, row?.password_hash ?? (await decoy));
-  return row && valid ? { id: row.id, name: row.name } : null;
+  const row = db
+    .prepare("SELECT id, name, password_hash AS hash FROM users WHERE name = ?")
+    .get(name.trim()) as (User & { hash: string | null }) | undefined;
+  decoy ??= hashPassword(randomBytes(16).toString("hex"));
+  const valid = await verifyPassword(password, row?.hash ?? (await decoy));
+  return row?.hash && valid ? { id: row.id, name: row.name } : null;
 }
 
 function assertPassword(password: string): void {
@@ -43,30 +63,32 @@ function assertPassword(password: string): void {
   }
 }
 
-/** Crea la única cuenta de Retenia. Falla si ya existe. */
-export async function createAccount(pool: Pool, name: string, password: string): Promise<void> {
+/** Crea la única cuenta. Si ya hay datos de uso local, pasan a ser suyos. */
+export async function createAccount(
+  db: DatabaseSync,
+  name: string,
+  password: string,
+): Promise<void> {
   const cleanName = name.trim();
   if (cleanName === "") throw new Error("El nombre no puede estar vacío");
   assertPassword(password);
   const hash = await hashPassword(password);
-  const id = createId(Date.now(), randomBytes(10));
-  const result = await pool.query(
-    `INSERT INTO users (id, name, password_hash)
-     SELECT $1, $2, $3 WHERE NOT EXISTS (SELECT 1 FROM users)`,
-    [id, cleanName, hash],
-  );
-  if (result.rowCount !== 1) throw new Error("Ya hay una cuenta. Usa account:password");
+  transaction(db, () => {
+    if (hasAccount(db)) throw new Error("Ya hay una cuenta. Usa account:password");
+    const local = db
+      .prepare("UPDATE users SET name = ?, password_hash = ?")
+      .run(cleanName, hash).changes;
+    if (local === 0) insertUser(db, cleanName, hash);
+  });
 }
 
 /** Cambia la clave y cierra todas las sesiones abiertas. */
-export async function changePassword(pool: Pool, password: string): Promise<void> {
+export async function changePassword(db: DatabaseSync, password: string): Promise<void> {
   assertPassword(password);
   const hash = await hashPassword(password);
-  // Una sola instrucción, para que no quede la clave nueva con sesiones viejas.
-  const result = await pool.query(
-    `WITH closed AS (DELETE FROM sessions)
-     UPDATE users SET password_hash = $1`,
-    [hash],
-  );
-  if (result.rowCount === 0) throw new Error("Todavía no hay una cuenta. Usa account:create");
+  transaction(db, () => {
+    if (!hasAccount(db)) throw new Error("Todavía no hay una cuenta. Usa account:create");
+    db.prepare("UPDATE users SET password_hash = ?").run(hash);
+    db.exec("DELETE FROM sessions");
+  });
 }
