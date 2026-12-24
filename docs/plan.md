@@ -132,6 +132,7 @@ Propuestas de Claude, sin confirmar:
 ### Materiales
 
 - «Nuevo archivo» permite elegir uno o varios archivos.
+- La columna «Estado» dice «Listo» cuando todo está subido; mientras tanto, cuánto va, por ejemplo «3 de 5 elementos subidos».
 - Además están «Subir archivos desde carpeta», «Subir por URL» y arrastrar archivos. Qué se admite por URL (páginas web, videos y demás) se define al programarlo.
 - Las pizarras no se suben: son material que genera la IA.
 
