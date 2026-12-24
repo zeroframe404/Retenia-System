@@ -160,6 +160,8 @@ Propuestas de Claude, sin confirmar:
 ### En todas las pantallas
 
 - La campanita de notificaciones va en la fila del encabezado.
+- A la derecha de la campanita va el icono de usuario, con un menú desplegable.
+- Propuesta de Claude, sin confirmar: el menú muestra el nombre, «Mi perfil», «Ajustes» y «Cerrar sesión». En el uso local no hay sesión que cerrar, así que esa opción solo aparece cuando se entra con clave.
 - No hay un Tutor general: los tutores de IA van por materia, así que no existe la pestaña «Tutor».
 - El botón «IA», abajo a la derecha, abre un globo de chat: el asistente de Retenia, tomando como referencia el de RemNote.
 - El asistente es general y no sirve para estudiar una materia. Explica cómo usar la app, hace acciones pedidas (por ejemplo, crear la fecha de examen de una materia), mira la pestaña «Progreso» y sugiere cosas.
