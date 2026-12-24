@@ -150,6 +150,7 @@ Propuestas de Claude, sin confirmar:
 ### Exámenes
 
 - «Nuevo examen» pide nombre, materia, fecha del examen, días de estudio (de lunes a domingo), tiempo por día (un número, en horas o minutos) y los temas que entran.
+- «Avanzado», junto al tiempo por día, permite un tiempo distinto para cada día, en horas o minutos; por ejemplo, lunes 1 hora, martes 30 minutos, jueves 2 horas y sábado 15 minutos.
 - Propuesta de Claude, sin confirmar: la materia es una ruta, los temas salen de ella y el peso de cada uno es opcional. Con esos datos se arma el plan de estudio.
 
 ### En todas las pantallas
