@@ -117,6 +117,7 @@ Decidido por Thomi el 23 y el 24 de diciembre de 2026 sobre los [wireframes en F
 
 - **Un solo formato: lineal.** Reemplaza las formas Lineal, Ramificado y Libre y los extras opcionales que tenía «Crear ruta».
 - **Cómo se crea:** pones un nombre, subes o eliges materiales (PDF, videos, clases grabadas y otros), y Retenia mezcla los temas de todos en un solo itinerario. Antes de crear la ruta puedes reordenar y quitar lecciones.
+- **Materiales elegidos:** antes de generar se ven en una lista que separa los que vienen de la pestaña Materiales de los subidos aparte, desde «Crear ruta». Cada uno se puede quitar.
 - **Estructura:** Módulo, Sección y Lección, en ese orden.
 - **Fuentes, por defecto:** el itinerario sale únicamente de los materiales cargados y seleccionados. No se agrega nada que no esté en ellos.
 - **Opción contraria, apagada por defecto:** la IA busca en internet para complementar esas fuentes.
