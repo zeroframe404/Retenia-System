@@ -150,7 +150,8 @@ Propuestas de Claude, sin confirmar:
 ### En todas las pantallas
 
 - La campanita de notificaciones va en la fila del encabezado.
-- El botón «IA», abajo a la derecha, abre el Tutor. No aparece en el Tutor, los ejercicios, las notificaciones ni las pantallas de widgets.
+- No hay un Tutor general: los tutores de IA van por materia, así que no existe la pestaña «Tutor».
+- El botón «IA», abajo a la derecha, está dibujado pero falta decidir qué abre.
 - La moneda se llama Neurobits.
 
 ## Fases
