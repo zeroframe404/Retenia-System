@@ -25,6 +25,7 @@ Aplicación web de estudio que mide si dominas cada concepto y elige cómo pract
 - `apps/server`: servidor con Fastify. La API vive en `/api`; el resto de las rutas entrega la interfaz.
 - `desktop` y `scripts`: archivos de Windows para abrir Retenia con doble clic, y cómo se arma esa versión.
 - `apps/web`: interfaz con React y Vite. Los textos están en `src/messages.ts`.
+- `apps/web/src/lab`: el Laboratorio, donde se prueba cada función de estudio aislada y sin guardar nada. Una función nueva se corrige en `packages/core/src/activity.ts`, se muestra en `players.tsx`, lleva dos ejemplos por idioma y pasa a `readyTools` en `catalog.ts`. Al sumarla, di en el PR si necesita otra IA además de Claude.
 
 ## Reglas
 

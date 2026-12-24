@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
-import { Link, NavLink, Route, Routes } from "react-router";
+import { Link, NavLink, Route, Routes, useParams } from "react-router";
 import { HomePage } from "./home-page";
+import { isReadyTool } from "./lab/catalog";
+import { LabPage } from "./lab/lab-page";
+import { LabToolPage } from "./lab/lab-tool-page";
 import { useSettings } from "./settings-context";
 import { SettingsPage } from "./settings-page";
 import { usePageTitle } from "./use-page-title";
@@ -25,6 +28,12 @@ export function App() {
             </Icon>
             {t("nav.home")}
           </NavLink>
+          <NavLink to="/laboratorio">
+            <Icon>
+              <path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9" />
+            </Icon>
+            {t("nav.lab")}
+          </NavLink>
           <NavLink to="/ajustes">
             <Icon>
               <path d="M4 7h9m5 0h2M4 17h2m5 0h9" />
@@ -39,12 +48,19 @@ export function App() {
       <main id="contenido" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/laboratorio" element={<LabPage />} />
+          <Route path="/laboratorio/:tool" element={<LabToolRoute />} />
           <Route path="/ajustes" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
     </div>
   );
+}
+
+function LabToolRoute() {
+  const { tool } = useParams();
+  return isReadyTool(tool) ? <LabToolPage key={tool} tool={tool} /> : <NotFoundPage />;
 }
 
 function Icon({ children }: { children: ReactNode }) {

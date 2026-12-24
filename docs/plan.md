@@ -115,7 +115,7 @@ Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-
 
 ### Fase 0. Cimientos
 
-Estado: 0.1 a 0.5 hechas; sigue la fase 1. La 0.6 está en pausa.
+Estado: 0.1 a 0.5 y 0.7 hechas; sigue la fase 1. La 0.6 está en pausa.
 
 - 0.1 Estructura del repositorio, normas de trabajo en CLAUDE.md y CI.
 - 0.2 Servidor e interfaz mínimos, conectados y adaptados al teléfono, en español e inglés.
@@ -123,6 +123,7 @@ Estado: 0.1 a 0.5 hechas; sigue la fase 1. La 0.6 está en pausa.
 - 0.4 Inicio de sesión con una cuenta, sin registro público.
 - 0.5 Uso local en Windows: abrir con doble clic, sin instalar servicios, y copia diaria automática.
 - 0.6 En pausa: publicación en un VPS con HTTPS, copias diarias fuera del servidor y vuelta a la versión anterior.
+- 0.7 Laboratorio: un lugar aislado para probar las funciones de estudio una por una, sin guardar nada. Empieza con tarjetas, opción múltiple y completar espacios.
 
 **Se cierra cuando** abres Retenia con doble clic en tu computadora, la cierras, la vuelves a abrir y los datos siguen ahí. Una copia restaurada es idéntica a la original.
 

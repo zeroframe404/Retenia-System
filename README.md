@@ -2,7 +2,7 @@
 
 Aplicación web de estudio que mide si dominas cada concepto y elige cómo practicarlo.
 
-Está en la fase 0: todavía no hay nada que usar. El [plan por fases](docs/plan.md) explica qué se construye y en qué orden.
+Está en la fase 0: solo se pueden probar algunos ejercicios sueltos en el Laboratorio, sin guardar nada. El [plan por fases](docs/plan.md) explica qué se construye y en qué orden.
 
 ## Desarrollo
 

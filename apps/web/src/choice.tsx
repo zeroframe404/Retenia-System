@@ -3,7 +3,7 @@ interface ChoiceProps<T extends string> {
   legend: string;
   options: readonly T[];
   label: (option: T) => string;
-  value: T;
+  value: T | null;
   onChange: (option: T) => void;
 }
 

@@ -12,7 +12,13 @@ describe("messages", () => {
 
   it("no deja textos sin traducir", () => {
     // Palabras que se escriben igual en los dos idiomas.
-    const same = ["settings.textSize.normal"];
+    const same = [
+      "settings.textSize.normal",
+      "lab.ai.claude",
+      "lab.ai.video",
+      "lab.log.no",
+      "lab.tool.tutor",
+    ];
     const copied = Object.entries(messages.es)
       .filter(([key, text]) => messages.en[key as keyof typeof messages.en] === text)
       .map(([key]) => key);

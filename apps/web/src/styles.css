@@ -419,6 +419,267 @@ main:focus {
   outline: none;
 }
 
+.page.wide {
+  max-width: 72rem;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.page.wide h2 {
+  margin-top: 1rem;
+}
+
+.bench [role="status"]:empty {
+  display: none;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-card {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.tool-card:hover {
+  border-color: var(--accent);
+}
+
+.tool-card strong {
+  color: var(--accent);
+  font: 650 1.15rem / 1.2 var(--display);
+}
+
+.planned {
+  width: 100%;
+  columns: 17rem;
+  column-gap: 2.5rem;
+}
+
+.planned section {
+  margin-bottom: 1.75rem;
+  break-inside: avoid;
+}
+
+.planned h3 {
+  margin: 0 0 0.4rem;
+  font: 650 1.05rem / 1.3 var(--display);
+}
+
+.planned ul {
+  padding: 0;
+  list-style: none;
+}
+
+.planned li {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.planned .note {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.bench {
+  display: grid;
+  justify-items: start;
+  gap: 1.1rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.bench .choice {
+  margin: 0;
+}
+
+.bench .choice legend.prompt,
+.prompt {
+  font: 600 1.35rem / 1.4 var(--display);
+  overflow-wrap: anywhere;
+}
+
+.activity-form {
+  display: grid;
+  justify-items: start;
+  gap: 1.1rem;
+  width: 100%;
+}
+
+.answer {
+  width: 100%;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.15rem;
+}
+
+.answer:focus {
+  outline: none;
+}
+
+.blank strong,
+.blank em {
+  margin-left: 0.4rem;
+}
+
+.answers {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.answers li {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.answer-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.9rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.answers :disabled .answer-label {
+  cursor: default;
+}
+
+.answers li:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.answers li:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.answers input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+  outline: none;
+}
+
+.answers .note {
+  padding: 0 1rem 0.6rem 2.9rem;
+}
+
+.answers [data-result="correct"] {
+  border-color: var(--good);
+}
+
+.answers [data-result="wrong"]:has(:checked) {
+  border-color: var(--bad);
+  background: none;
+}
+
+.answers [data-result="correct"] strong,
+.verdict[data-result="correct"],
+.blank[data-result="accent"] strong {
+  color: var(--good);
+}
+
+.answers [data-result="wrong"] strong,
+.verdict[data-result="incorrect"] {
+  color: var(--bad);
+}
+
+.cloze {
+  font-weight: 500;
+  line-height: 2.2;
+}
+
+.blank input {
+  max-width: 100%;
+  padding: 0.1rem 0.5rem;
+  border: 0;
+  border-bottom: 2px solid var(--ink-soft);
+  border-radius: 0.35rem 0.35rem 0 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.blank[data-result="correct"] input,
+.blank[data-result="accent"] input {
+  border-color: var(--good);
+}
+
+.blank[data-result="wrong"] input {
+  border-color: var(--bad);
+  text-decoration: line-through;
+}
+
+.blank em {
+  color: var(--ink-soft);
+  font: 0.95rem / 1.5 var(--body);
+}
+
+.verdict {
+  font: 650 1.25rem / 1.3 var(--display);
+}
+
+.log {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.log table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.log th,
+.log td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.log th {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
 @media (max-width: 45rem) {
   .shell {
     display: block;
