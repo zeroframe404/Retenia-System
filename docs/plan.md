@@ -151,7 +151,9 @@ Propuestas de Claude, sin confirmar:
 
 - La campanita de notificaciones va en la fila del encabezado.
 - No hay un Tutor general: los tutores de IA van por materia, así que no existe la pestaña «Tutor».
-- El botón «IA», abajo a la derecha, se mantiene en las pantallas donde está. Qué abre se define después.
+- El botón «IA», abajo a la derecha, abre un globo de chat: el asistente de Retenia, tomando como referencia el de RemNote.
+- El asistente es general y no sirve para estudiar una materia. Explica cómo usar la app, hace acciones pedidas (por ejemplo, crear la fecha de examen de una materia), mira la pestaña «Progreso» y sugiere cosas.
+- Propuesta de Claude, sin confirmar: antes de borrar o reemplazar datos, el asistente pide confirmación, y nunca modifica los intentos de estudio.
 - La moneda se llama Neurobits.
 
 ## Fases
