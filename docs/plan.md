@@ -143,6 +143,10 @@ Propuestas de Claude, sin confirmar:
 - «Galería» muestra los disponibles; «Mis widgets», los que están en Inicio, para configurarlos, quitarlos u ordenarlos.
 - Clima y reloj usan tu ubicación o un lugar elegido. Al detectarla, Retenia pregunta si la deja fija. El reloj puede ser digital, de agujas o ambos.
 
+### Actividades, evaluaciones y flashcards
+
+- No se dibujan en los wireframes. Cada tipo de ejercicio, evaluación y flashcard tiene su propia interfaz, que se diseña al agregarlo y programarlo.
+
 ### En todas las pantallas
 
 - La campanita de notificaciones va en la fila del encabezado.
