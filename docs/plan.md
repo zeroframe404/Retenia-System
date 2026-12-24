@@ -153,6 +153,10 @@ Propuestas de Claude, sin confirmar:
 - «Avanzado», junto al tiempo por día, permite un tiempo distinto para cada día, en horas o minutos; por ejemplo, lunes 1 hora, martes 30 minutos, jueves 2 horas y sábado 15 minutos.
 - Propuesta de Claude, sin confirmar: la materia es una ruta, los temas salen de ella y el peso de cada uno es opcional. Con esos datos se arma el plan de estudio.
 
+### Progreso
+
+- Tiene «Exportar» y «Compartir». Cómo funcionan se define al programarlos.
+
 ### En todas las pantallas
 
 - La campanita de notificaciones va en la fila del encabezado.
