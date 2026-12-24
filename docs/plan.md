@@ -151,7 +151,7 @@ Propuestas de Claude, sin confirmar:
 
 - La campanita de notificaciones va en la fila del encabezado.
 - No hay un Tutor general: los tutores de IA van por materia, así que no existe la pestaña «Tutor».
-- El botón «IA», abajo a la derecha, está dibujado pero falta decidir qué abre.
+- El botón «IA», abajo a la derecha, se mantiene en las pantallas donde está. Qué abre se define después.
 - La moneda se llama Neurobits.
 
 ## Fases
