@@ -9,6 +9,7 @@ describe("readConfig", () => {
       port: 3000,
       databaseFile: join("data", "retenia.db"),
       backupDir: join("data", "copias"),
+      keysFile: join("data", "claves.json"),
       trustProxy: false,
       local: true,
     });

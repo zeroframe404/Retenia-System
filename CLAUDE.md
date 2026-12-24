@@ -37,7 +37,7 @@ Aplicación web de estudio que mide si dominas cada concepto y elige cómo pract
 - Los intentos de estudio nunca se modifican ni se borran. El dominio se calcula a partir de ellos.
 - Todo dato pertenece a un usuario, aunque por ahora haya una sola cuenta.
 - Todo contenido generado por IA cita un pasaje que existe literalmente en la fuente.
-- Las claves van en variables de entorno, nunca en el repositorio.
+- Las claves nunca van en el repositorio, en la base ni en los registros. La de Claude se carga en Ajustes y se guarda en `claves.json`, en la carpeta de datos (`apps/server/src/ai`). La API nunca la devuelve entera.
 - Código en inglés; comentarios, documentación y PR en español.
 - La interfaz está en español e inglés. Ningún texto se escribe en los componentes: va en `messages.ts` en los dos idiomas, y una prueba falla si falta uno.
 - Cada cambio de comportamiento lleva su prueba. No se desactivan pruebas para pasar el CI.

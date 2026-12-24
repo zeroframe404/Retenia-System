@@ -25,7 +25,9 @@ beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(navigator, "languages", "get").mockReturnValue(["es-AR"]);
-  fetchMock.mockImplementation(async () => Response.json({ status: "ok" }));
+  fetchMock.mockImplementation(async (url) =>
+    Response.json(url === "/api/ai/key" ? { key: null } : { status: "ok" }),
+  );
 });
 
 afterEach(() => {
@@ -67,6 +69,11 @@ describe("App", () => {
     first.unmount();
     open();
     expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+  });
+
+  it("ofrece cargar la clave de Claude en ajustes", async () => {
+    open("/ajustes");
+    expect(await screen.findByLabelText("Clave de Anthropic")).toBeTruthy();
   });
 
   it("aplica el tema y el tamaño del texto", async () => {

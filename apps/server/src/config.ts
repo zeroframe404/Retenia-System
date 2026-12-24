@@ -5,6 +5,8 @@ export interface Config {
   port: number;
   databaseFile: string;
   backupDir: string;
+  /** Claves de servicios externos, aparte de la base y de sus copias. */
+  keysFile: string;
   trustProxy: boolean;
   /** Uso en la propia computadora, sin pedir nombre ni clave. */
   local: boolean;
@@ -27,6 +29,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     port,
     databaseFile: join(dataDir, "retenia.db"),
     backupDir: join(dataDir, "copias"),
+    keysFile: join(dataDir, "claves.json"),
     trustProxy,
     // Si se puede llegar desde otro equipo, directamente o por un proxy, la
     // clave es obligatoria y ninguna variable lo cambia.

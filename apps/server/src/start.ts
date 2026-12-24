@@ -30,8 +30,15 @@ export async function start(
   logger: NonNullable<AppOptions["logger"]>,
 ): Promise<FastifyInstance> {
   const db = prepareDatabase(config, paths.migrationsDir);
-  const { local, trustProxy } = config;
-  const app = await buildApp({ db, local, trustProxy, webRoot: paths.webRoot, logger });
+  const { local, trustProxy, keysFile } = config;
+  const app = await buildApp({
+    db,
+    local,
+    trustProxy,
+    webRoot: paths.webRoot,
+    logger,
+    ai: { keysFile },
+  });
   app.addHook("onClose", async () => db.close());
   try {
     await app.listen({ host: config.host, port: config.port });

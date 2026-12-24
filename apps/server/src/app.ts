@@ -3,12 +3,15 @@ import type { DatabaseSync } from "node:sqlite";
 import helmet from "@fastify/helmet";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import { type AiOptions, registerAi } from "./ai/routes.js";
 import { isApiUrl, registerAuth } from "./auth/routes.js";
 
 export interface AppOptions {
   db: DatabaseSync;
   /** Uso en la propia computadora, sin pedir nombre ni clave. */
   local?: boolean;
+  /** Conexión con Claude. Sin ella, las rutas de IA no existen. */
+  ai?: AiOptions;
   /** Carpeta con la interfaz ya compilada. Sin ella solo responde la API. */
   webRoot?: string;
   logger?: boolean | { level: string };
@@ -41,6 +44,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   await registerAuth(app, { db, local });
+  if (options.ai) await registerAi(app, options.ai);
 
   app.get("/api/health", { config: { public: true } }, async (_request, reply) => {
     reply.header("cache-control", "no-store");

@@ -269,6 +269,42 @@ main:focus {
   font-weight: 400;
 }
 
+.ai-key,
+.ai-key form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  width: 100%;
+}
+
+.ai-key {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.ai-key ol {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 60ch;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.ai-key .field {
+  width: min(100%, 32rem);
+}
+
+.ai-key .hint {
+  max-width: 60ch;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.ai-key [role="status"]:empty {
+  display: none;
+}
+
 .gate form .button {
   min-height: 3rem;
 }

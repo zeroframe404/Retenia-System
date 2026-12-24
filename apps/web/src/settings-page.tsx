@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AiKeySection } from "./ai-key-section";
 import { Choice } from "./choice";
 import { languageNames, languages } from "./messages";
 import { useSession } from "./session-context";
@@ -38,6 +39,7 @@ export function SettingsPage() {
         value={settings.textSize}
         onChange={(textSize) => update({ textSize })}
       />
+      <AiKeySection />
       {signOut && <Account name={user.name} signOut={signOut} />}
     </section>
   );

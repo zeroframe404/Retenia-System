@@ -154,10 +154,14 @@ Estado: 0.1 a 0.5 hechas; sigue la fase 1. La 0.6 está en pausa.
 
 ### Fase 4. IA con citas
 
+**Estado:** la primera parte de la 4.1 se adelantó: Ajustes tiene un formulario para guardar, probar, cambiar y quitar la clave de Claude. Faltan el control de gasto y el uso de la IA en las actividades.
+
 - 4.1 Conexión con la IA, control de gasto y uso normal sin ella.
 - 4.2 Proponer conceptos, tarjetas y preguntas desde una fuente.
 - 4.3 Bandeja para aprobar, corregir o descartar cada propuesta.
 - 4.4 Preguntas al tutor, respondidas con pasajes de tus fuentes.
+
+La clave se guarda en `claves.json`, dentro de la carpeta de datos. No va en la base, para que no quede en sus copias. El servidor es el único que la usa: la interfaz solo recibe sus últimos cuatro caracteres.
 
 **Se cierra cuando** el programa comprueba que toda cita existe literalmente en la fuente y tú das por buenas al menos 45 de 50 tarjetas de prueba.
 
