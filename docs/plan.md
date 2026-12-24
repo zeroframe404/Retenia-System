@@ -147,6 +147,11 @@ Propuestas de Claude, sin confirmar:
 
 - No se dibujan en los wireframes. Cada tipo de ejercicio, evaluación y flashcard tiene su propia interfaz, que se diseña al agregarlo y programarlo.
 
+### Exámenes
+
+- «Nuevo examen» pide nombre, materia, fecha, horas por semana y los temas que entran.
+- Propuesta de Claude, sin confirmar: la materia es una ruta, los temas salen de ella y el peso de cada uno es opcional. Con esos datos se arma el plan de estudio.
+
 ### En todas las pantallas
 
 - La campanita de notificaciones va en la fila del encabezado.
