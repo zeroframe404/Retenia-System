@@ -109,6 +109,70 @@ El modelo de datos se apoya en cinco objetos:
 
 El registro de intentos existe desde la fase 2. Así el dominio podrá calcularse más tarde con todo tu historial, y recalcularse si cambian las reglas.
 
+## Diseño acordado y notas para programar
+
+Decidido por Thomi el 23 y el 24 de diciembre de 2026 sobre los [wireframes en Figma](https://www.figma.com/design/bAApyFx9bdvvVwf1YKEjJd). Aquí queda lo que no se ve en ellos. Los wireframes fijan qué hay en cada pantalla; el diseño visual viene después.
+
+### Rutas de aprendizaje
+
+- **Un solo formato: lineal.** Reemplaza las formas Lineal, Ramificado y Libre y los extras opcionales que tenía «Crear ruta».
+- **Cómo se crea:** pones un nombre, subes o eliges materiales (PDF, videos, clases grabadas y otros), y Retenia mezcla los temas de todos en un solo itinerario. La ruta se crea directamente, sin vista previa del itinerario, para no aburrir a quien estudia.
+- **Materiales elegidos:** antes de generar se ven en una lista que separa los que vienen de la pestaña Materiales de los subidos aparte, desde «Crear ruta». Cada uno se puede quitar.
+- **Estructura:** Módulo, Sección y Lección, en ese orden.
+- **Fuentes, por defecto:** el itinerario sale únicamente de los materiales cargados y seleccionados. No se agrega nada que no esté en ellos.
+- **Opción contraria, apagada por defecto:** la IA busca en internet para complementar esas fuentes.
+- **Mapa:** camino de lecciones al estilo Duolingo, centrado y a todo el ancho, sin panel lateral, igual en PC y en móvil. La lección actual se abre con «Empezar».
+
+Propuestas de Claude, sin confirmar:
+
+- Cada lección guarda de qué material y de qué pasaje sale.
+- Lo que la IA encuentre en internet se guarda como una fuente más, marcada como «Internet», para que toda cita siga existiendo literalmente en una fuente. La búsqueda necesita conexión y cuenta para el límite de gasto.
+- Las rutas todavía no tienen una sub-fase asignada. Necesitan las fases 3 (fuentes) y 4 (IA). Falta decidir qué se puede hacer con ellas sin IA.
+
+### Materiales
+
+- «Nuevo archivo» permite elegir uno o varios archivos.
+- La columna «Estado» dice «Listo» cuando todo está subido; mientras tanto, cuánto va, por ejemplo «3 de 5 elementos subidos».
+- Además están «Subir archivos desde carpeta», «Subir por URL» y arrastrar archivos. Qué se admite por URL (páginas web, videos y demás) se define al programarlo.
+- Las pizarras no se suben: son material que genera la IA.
+
+### Inicio y widgets
+
+- Cada dispositivo tiene sus propios widgets y su propio orden. El de la PC se cambia en la PC y el del celular en el celular, porque las pantallas tienen tamaños distintos. La vista previa del orden usa el tamaño de esa pantalla.
+- Tamaños fijos: chico, ancho, alto y grande.
+- «Galería» muestra los disponibles; «Mis widgets», los que están en Inicio, para configurarlos, quitarlos u ordenarlos.
+- Clima y reloj usan tu ubicación o un lugar elegido. Al detectarla, Retenia pregunta si la deja fija. El reloj puede ser digital, de agujas o ambos.
+
+### Actividades, evaluaciones y flashcards
+
+- No se dibujan en los wireframes. Cada tipo de ejercicio, evaluación y flashcard tiene su propia interfaz, que se diseña al agregarlo y programarlo.
+
+### Exámenes
+
+- «Nuevo examen» pide nombre, materia, fecha del examen, días de estudio (de lunes a domingo), tiempo por día (un número, en horas o minutos) y los temas que entran.
+- «Avanzado», junto al tiempo por día, permite un tiempo distinto para cada día, en horas o minutos; por ejemplo, lunes 1 hora, martes 30 minutos, jueves 2 horas y sábado 15 minutos.
+- Propuesta de Claude, sin confirmar: la materia es una ruta, los temas salen de ella y el peso de cada uno es opcional. Con esos datos se arma el plan de estudio.
+
+### Progreso
+
+- Tiene «Exportar» y «Compartir». Cómo funcionan se define al programarlos.
+
+### Acceso
+
+- Pantalla de inicio de sesión con usuario, contraseña y «Iniciar sesión con Google», y otra para cuando se cierra la sesión.
+- Notas de Claude, sin confirmar: sigue habiendo una sola cuenta y no hay registro desde la web, así que Google solo dejaría entrar a esa cuenta. Para programarlo hay que crear una credencial de acceso en Google y tener conexión. El uso local sigue sin pedir clave.
+
+### En todas las pantallas
+
+- La campanita de notificaciones va en la fila del encabezado.
+- A la derecha de la campanita va el icono de usuario, con un menú desplegable.
+- Propuesta de Claude, sin confirmar: el menú muestra el nombre, «Mi perfil», «Ajustes» y «Cerrar sesión». En el uso local no hay sesión que cerrar, así que esa opción solo aparece cuando se entra con clave.
+- No hay un Tutor general: los tutores de IA van por materia, así que no existe la pestaña «Tutor».
+- El botón «IA», abajo a la derecha, abre un globo de chat: el asistente de Retenia, tomando como referencia el de RemNote.
+- El asistente es general y no sirve para estudiar una materia. Explica cómo usar la app, hace acciones pedidas (por ejemplo, crear la fecha de examen de una materia), mira la pestaña «Progreso» y sugiere cosas.
+- Propuesta de Claude, sin confirmar: antes de borrar o reemplazar datos, el asistente pide confirmación, y nunca modifica los intentos de estudio.
+- La moneda se llama Neurobits.
+
 ## Fases
 
 Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-fase es un pull request con sus pruebas. Una fase se cierra cuando cumple sus criterios y el CI pasa en Ubuntu y Windows.
