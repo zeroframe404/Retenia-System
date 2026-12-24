@@ -157,6 +157,11 @@ Propuestas de Claude, sin confirmar:
 
 - Tiene «Exportar» y «Compartir». Cómo funcionan se define al programarlos.
 
+### Acceso
+
+- Pantalla de inicio de sesión con usuario, contraseña y «Iniciar sesión con Google», y otra para cuando se cierra la sesión.
+- Notas de Claude, sin confirmar: sigue habiendo una sola cuenta y no hay registro desde la web, así que Google solo dejaría entrar a esa cuenta. Para programarlo hay que crear una credencial de acceso en Google y tener conexión. El uso local sigue sin pedir clave.
+
 ### En todas las pantallas
 
 - La campanita de notificaciones va en la fila del encabezado.
