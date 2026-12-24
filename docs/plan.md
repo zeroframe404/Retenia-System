@@ -149,7 +149,7 @@ Propuestas de Claude, sin confirmar:
 
 ### Exámenes
 
-- «Nuevo examen» pide nombre, materia, fecha, horas por semana y los temas que entran.
+- «Nuevo examen» pide nombre, materia, fecha del examen, días de estudio (de lunes a domingo), tiempo por día (un número, en horas o minutos) y los temas que entran.
 - Propuesta de Claude, sin confirmar: la materia es una ruta, los temas salen de ella y el peso de cada uno es opcional. Con esos datos se arma el plan de estudio.
 
 ### En todas las pantallas
