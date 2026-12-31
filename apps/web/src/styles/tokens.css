@@ -1,0 +1,43 @@
+/* Colores y tipografías de las variables de Figma. El diseño solo define el tema
+   claro; los valores oscuros se derivan de la misma paleta. */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f5f7fc, #0d1226);
+  --surface: light-dark(#ffffff, #171e3d);
+  --line: light-dark(#dde3f2, #2d3663);
+  --ink: light-dark(#131c3a, #eef1fc);
+  --ink-soft: light-dark(#56607f, #a9b2d6);
+  --blue: light-dark(#1f4bd8, #3a62e0);
+  --blue-ink: light-dark(#1f4bd8, #a9bcff);
+  --blue-soft: light-dark(#e6ecfd, #232d5e);
+  --on-blue: #ffffff;
+  --orange: #ff7a1a;
+  --on-orange: #131c3a;
+  --orange-soft: light-dark(#ffefe0, #3b2616);
+  --orange-ink: light-dark(#b04a00, #ffb070);
+  --night: light-dark(#101d4f, #090e27);
+  --night-active: #243577;
+  --night-ink: #b9c3ea;
+  --bad: light-dark(#b3261e, #ff9d94);
+  --locked: light-dark(#e8ebf4, #222949);
+  --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --body: "Lexend Variable", system-ui, sans-serif;
+  --radius: 0.625rem;
+  --radius-card: 1rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-text-size="large"] {
+  font-size: 118.75%;
+}
+
+:root[data-text-size="larger"] {
+  font-size: 137.5%;
+}

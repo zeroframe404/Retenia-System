@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSession } from "./session-context";
 import { SessionGate } from "./session-gate";
 import { SettingsProvider } from "./settings-context";
+import { ToastProvider } from "./ui/toast";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -26,17 +27,19 @@ function Private() {
 function open() {
   render(
     <SettingsProvider>
-      <SessionGate>
-        <Private />
-      </SessionGate>
+      <ToastProvider>
+        <SessionGate>
+          <Private />
+        </SessionGate>
+      </ToastProvider>
     </SettingsProvider>,
   );
 }
 
 async function fillAndSubmit() {
-  await userEvent.type(await screen.findByLabelText("Nombre"), "Ana");
-  await userEvent.type(screen.getByLabelText("Clave"), "clave larga y segura");
-  await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+  await userEvent.type(await screen.findByLabelText("Usuario"), "Ana");
+  await userEvent.type(screen.getByLabelText("Contraseña"), "clave larga y segura");
+  await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 }
 
 beforeEach(() => {
@@ -53,7 +56,7 @@ afterEach(() => {
 });
 
 describe("SessionGate", () => {
-  it("pide entrar, abre la app y vuelve a pedirlo al salir", async () => {
+  it("pide entrar, abre la app y avisa al salir", async () => {
     answer(401, { error: "no_session" });
     open();
     answer(200, { user: { name: "Ana" } });
@@ -67,8 +70,19 @@ describe("SessionGate", () => {
 
     answer(204);
     await userEvent.click(await screen.findByRole("button", { name: "Privado de Ana" }));
-    expect(await screen.findByLabelText("Clave")).toBeTruthy();
+    expect(await screen.findByText("Cerraste sesión")).toBeTruthy();
     expect(screen.queryByText("Privado de Ana")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Volver a iniciar sesión" }));
+    expect(screen.getByLabelText("Contraseña")).toBeTruthy();
+  });
+
+  it("avisa que Google e Innovarh todavía no están", async () => {
+    answer(401, { error: "no_session" });
+    open();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Iniciar sesión con Innovarh" }),
+    );
+    expect(screen.getByText(/Todavía no está disponible/)).toBeTruthy();
   });
 
   it("entra directo si la sesión sigue abierta", async () => {
@@ -84,7 +98,7 @@ describe("SessionGate", () => {
   });
 
   it.each([
-    [401, "El nombre o la clave no coinciden."],
+    [401, "El usuario o la contraseña no coinciden."],
     [429, /Demasiados intentos/],
     [500, /el servidor no responde bien/],
   ])("explica el error %i y deja volver a probar", async (status, message) => {
@@ -93,7 +107,9 @@ describe("SessionGate", () => {
     answer(status, { error: "x" });
     await fillAndSubmit();
     expect((await screen.findByRole("alert")).textContent).toMatch(message);
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Entrar" }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Iniciar sesión" }).disabled).toBe(
+      false,
+    );
   });
 
   it("explica cómo crear la cuenta si todavía no existe", async () => {
@@ -102,7 +118,7 @@ describe("SessionGate", () => {
     expect(await screen.findByText("npm run account:create")).toBeTruthy();
     answer(401, { error: "no_session" });
     await userEvent.click(screen.getByRole("button", { name: "Ya la creé" }));
-    expect(await screen.findByLabelText("Clave")).toBeTruthy();
+    expect(await screen.findByLabelText("Contraseña")).toBeTruthy();
   });
 
   it("no abre la app si el servidor falla, y permite reintentar", async () => {
