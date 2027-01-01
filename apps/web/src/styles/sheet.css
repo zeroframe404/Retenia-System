@@ -1,0 +1,90 @@
+/* Cada pantalla es una sola hoja: arriba el marcador y abajo el contenido, separado por
+   aire y líneas finas en vez de recuadros. */
+
+.sheet {
+  --pad: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+  width: 100%;
+  padding: 0 var(--pad) var(--pad);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: 0 0.75rem 2.5rem rgb(16 29 79 / 10%);
+}
+
+.page.narrow > .sheet {
+  max-width: 39rem;
+}
+
+/* El marcador es la parte de arriba de la hoja, de borde a borde. */
+.sheet > .score {
+  margin: 0 calc(-1 * var(--pad));
+  width: auto;
+  border-radius: 1.5rem 1.5rem 0 0;
+}
+
+.sheet .card {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding-inline: 0;
+}
+
+.sheet .widgets {
+  gap: 0.5rem 2rem;
+}
+
+.sheet .widget {
+  padding-block: 0.75rem;
+}
+
+/* Las listas se separan con una línea. */
+.sheet .rows {
+  gap: 0;
+}
+
+.sheet .rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.sheet .rows li.unread {
+  padding-left: 0.75rem;
+}
+
+.sheet .stats {
+  gap: 0.5rem;
+}
+
+.sheet .stats > div {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+
+.sheet .table tbody td,
+.sheet .table tbody tr:nth-child(even) td {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+}
+
+@media (max-width: 45rem) {
+  .sheet {
+    --pad: 1rem;
+    gap: 1rem;
+  }
+
+  .sheet .widgets {
+    gap: 0.25rem 1.25rem;
+  }
+
+  .sheet .table.stacked tr {
+    border-width: 0 0 1px;
+    border-radius: 0;
+    background: none;
+    padding-inline: 0;
+  }
+}

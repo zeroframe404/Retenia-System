@@ -117,13 +117,7 @@ main:has(> [data-section="mas"]) {
     0 7px 0 5px #b85200;
 }
 
-/* Widgets de Inicio: cada uno se reconoce por su color. */
-.widget {
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--tone, var(--blue)) 45%, var(--surface));
-  background: color-mix(in srgb, var(--tone, var(--blue)) 11%, var(--surface));
-}
-
+/* Widgets de Inicio: cada uno se reconoce por su color, sin recuadro propio. */
 .widget-session,
 .widget-streak,
 .widget-pending {
@@ -136,6 +130,7 @@ main:has(> [data-section="mas"]) {
 }
 
 .widget-calendar,
+.widget-exam,
 .widget-countdown,
 .widget-timer {
   --tone: var(--violet);
@@ -159,10 +154,6 @@ main:has(> [data-section="mas"]) {
   --tone: var(--green);
 }
 
-.widget .widget-heading {
-  color: var(--ink);
-}
-
 .widget-heading h2::before {
   content: "";
   display: inline-block;
@@ -173,40 +164,16 @@ main:has(> [data-section="mas"]) {
   background: var(--tone, var(--blue));
 }
 
-/* Dos llenos, para que Inicio tenga peso: el examen y la hora. */
-.widget-exam {
-  border-color: var(--violet);
-  background: var(--violet);
-}
-
-.widget-exam .widget-heading h2,
-.widget-clock .widget-heading h2,
-.widget-clock .widget-heading,
-.widget-clock .muted {
-  color: #fff;
-}
-
-.widget-exam .widget-heading h2::before {
-  background: #fff;
-}
-
 .widget-clock {
-  --tone: #ffb070;
-  border-color: var(--board);
-  background: var(--board);
-  color: #fff;
+  --tone: var(--orange);
 }
 
-.widget-clock .dial {
-  stroke: #ffb070;
+.widget .big-figure {
+  color: color-mix(in srgb, var(--tone, var(--blue)) 72%, var(--ink));
 }
 
-.widget-clock .icon-btn {
-  color: #fff;
-}
-
-.widget-clock :focus-visible {
-  outline-color: #fff;
+.widget .dial {
+  stroke: var(--tone);
 }
 
 .month .today {
@@ -230,22 +197,8 @@ main:has(> [data-section="mas"]) {
 }
 
 /* Progreso: cada total con su color. */
-.stats > div {
-  --tone: var(--blue);
-  border-color: color-mix(in srgb, var(--tone) 45%, var(--surface));
-  background: color-mix(in srgb, var(--tone) 11%, var(--surface));
-}
-
-.stats > .inProgress {
-  --tone: var(--orange);
-}
-
-.stats > .review {
-  --tone: var(--wait);
-}
-
-.stats > .new {
-  --tone: var(--violet);
+.stats > .new dd {
+  color: var(--violet);
 }
 
 /* Tienda */

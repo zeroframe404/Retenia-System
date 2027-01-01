@@ -17,49 +17,51 @@ export function SummaryPage() {
   return (
     <main className="full narrow center">
       <h1>{t("summary.title")}</h1>
-      <Scoreboard variant="strip" />
-      <dl className="stats">
-        <div>
-          <dt>{t("summary.exercises")}</dt>
-          <dd>{exercises}</dd>
-        </div>
-        <div>
-          <dt>{t("summary.withoutHelp")}</dt>
-          <dd>{withoutHelp}</dd>
-        </div>
-        {settings.rewards && (
-          <>
-            <div>
-              <dt>{t("summary.neurobits")}</dt>
-              <dd>+{sessionNeurobits(session.result)}</dd>
-            </div>
-            <div>
-              <dt>{t("summary.days.label")}</dt>
-              <dd>{t("summary.days", { done: daysThisWeek, goal: weeklyGoal })}</dd>
-            </div>
-          </>
-        )}
-      </dl>
-      <table className="table">
-        <thead>
-          <tr>
-            <th scope="col">{t("summary.concept")}</th>
-            <th scope="col">{t("summary.before")}</th>
-            <th scope="col">{t("summary.now")}</th>
-            <th scope="col">{t("summary.next")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {session.changes.map((change) => (
-            <tr key={change.concept}>
-              <td>{change.concept}</td>
-              <td>{t(`progress.status.${change.before}`)}</td>
-              <td>{t(`progress.status.${change.now}`)}</td>
-              <td>{t("summary.inDays", { days: change.days })}</td>
+      <div className="sheet">
+        <Scoreboard variant="strip" />
+        <dl className="stats">
+          <div>
+            <dt>{t("summary.exercises")}</dt>
+            <dd>{exercises}</dd>
+          </div>
+          <div>
+            <dt>{t("summary.withoutHelp")}</dt>
+            <dd>{withoutHelp}</dd>
+          </div>
+          {settings.rewards && (
+            <>
+              <div>
+                <dt>{t("summary.neurobits")}</dt>
+                <dd>+{sessionNeurobits(session.result)}</dd>
+              </div>
+              <div>
+                <dt>{t("summary.days.label")}</dt>
+                <dd>{t("summary.days", { done: daysThisWeek, goal: weeklyGoal })}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+        <table className="table">
+          <thead>
+            <tr>
+              <th scope="col">{t("summary.concept")}</th>
+              <th scope="col">{t("summary.before")}</th>
+              <th scope="col">{t("summary.now")}</th>
+              <th scope="col">{t("summary.next")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {session.changes.map((change) => (
+              <tr key={change.concept}>
+                <td>{change.concept}</td>
+                <td>{t(`progress.status.${change.before}`)}</td>
+                <td>{t(`progress.status.${change.now}`)}</td>
+                <td>{t("summary.inDays", { days: change.days })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="actions centered">
         <Link className="btn primary big" to="/">
           {t("summary.home")}

@@ -185,6 +185,7 @@ Resuelto por Claude, a revisar por Thomi (las reglas están en `packages/core/sr
 - **Competencia:** contra uno mismo, porque hay una sola cuenta: los repasos de esta semana contra los de la anterior, y la racha récord.
 - Al apagar las recompensas en Ajustes se ocultan la carrera, la meta semanal y el récord; quedan el semáforo y la planta.
 - Cada sección tiene su color. El azul sigue marcando lo dominado y el naranja, lo que toca hacer ahora.
+- Después Thomi pidió menos cuadrículas, «que quede como que es todo una sola cosa»: cada pantalla es una sola hoja, con el marcador arriba y el contenido sin recuadros (`styles/sheet.css`).
 
 ## Fases
 

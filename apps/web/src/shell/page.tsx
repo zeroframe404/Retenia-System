@@ -80,8 +80,11 @@ export function Page(props: PageProps) {
           )}
         </div>
       </header>
-      <Scoreboard variant={section === "inicio" ? "hero" : "strip"} />
-      {props.children}
+      {/* El marcador y el contenido comparten una sola hoja, sin recuadros adentro. */}
+      <div className="sheet">
+        <Scoreboard variant={section === "inicio" ? "hero" : "strip"} />
+        {props.children}
+      </div>
     </section>
   );
 }
