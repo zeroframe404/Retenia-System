@@ -1,13 +1,18 @@
 import { useState } from "react";
-import { characters, protector } from "../demo/data";
-import { useDemo } from "../demo/demo-context";
+import { type TitleId, useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
 import { Segmented } from "../ui/controls";
 import { useNotice } from "../ui/toast";
 
 const tabs = ["characters", "streak", "titles"] as const;
-const titles = ["baron", "count", "duke", "archduke"] as const;
+const titles: readonly TitleId[] = ["baron", "count", "duke", "archduke"];
+const characters = [
+  { id: "base", price: 0 },
+  { id: "strict", price: 500 },
+  { id: "funny", price: 500 },
+] as const;
+const protector = { price: 100, max: 2 };
 
 /** En el celular se ve una sección por vez; en la computadora, todas. */
 export function ShopPage() {
@@ -50,7 +55,7 @@ export function ShopPage() {
 function Characters() {
   const { t } = useSettings();
   const notify = useNotice();
-  const { neurobits } = useDemo();
+  const { neurobits } = useData();
   return (
     <>
       <h2>{t("shop.characters")}</h2>
@@ -75,9 +80,7 @@ function Characters() {
                   type="button"
                   className="btn"
                   onClick={() =>
-                    missing > 0
-                      ? notify("shop.missing", { count: missing })
-                      : notify("shop.demo.character")
+                    missing > 0 ? notify("shop.missing", { count: missing }) : notify("notice.soon")
                   }
                 >
                   {t("shop.price", { count: price })}
@@ -94,13 +97,13 @@ function Characters() {
 function Protector() {
   const { t } = useSettings();
   const notify = useNotice();
-  const { protectors, buyProtector } = useDemo();
+  const { neurobits, protectors } = useData();
 
   const buy = () => {
     if (protectors >= protector.max) return notify("shop.protector.full");
-    const missing = buyProtector();
+    const missing = protector.price - neurobits;
     if (missing > 0) return notify("shop.protector.missing", { count: missing });
-    notify("shop.protector.done");
+    notify("notice.soon");
   };
 
   return (
@@ -121,52 +124,43 @@ function Protector() {
 function Titles() {
   const { t } = useSettings();
   const notify = useNotice();
-  const next = t("shop.title.count");
+  const { ownedTitles } = useData();
+  const next = titles.find((title) => !ownedTitles.includes(title));
   return (
     <section className="card stack">
       <h2>{t("shop.titles")}</h2>
       <ol className="titles">
-        {titles.map((title, index) => (
-          <li key={title} className={index === 0 ? "owned" : undefined}>
-            {t(`shop.title.${title}`)}
-            {index === 0 && <span aria-hidden="true"> ✓</span>}
-            {index === 0 && <span className="visually-hidden">. {t("shop.title.owned")}</span>}
-          </li>
-        ))}
+        {titles.map((title) => {
+          const owned = ownedTitles.includes(title);
+          return (
+            <li key={title} className={owned ? "owned" : undefined}>
+              {t(`shop.title.${title}`)}
+              {owned && <span aria-hidden="true"> ✓</span>}
+              {owned && <span className="visually-hidden">. {t("shop.title.owned")}</span>}
+            </li>
+          );
+        })}
       </ol>
-      <p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => notify("shop.title.demo", { name: next })}
-        >
-          {t("shop.title.buy", { name: next })}
-        </button>
-      </p>
+      {next && (
+        <p>
+          <button type="button" className="btn" onClick={() => notify("notice.soon")}>
+            {t("shop.title.buy", { name: t(`shop.title.${next}`) })}
+          </button>
+        </p>
+      )}
     </section>
   );
 }
 
 function History() {
   const { t } = useSettings();
-  const entries = [
-    {
-      amount: 14,
-      text: t("shop.history.reviews", { reviews: 12, errors: 1 }),
-      when: t("date.today"),
-    },
-    {
-      amount: 20,
-      text: t("shop.history.mastered", { name: "Límites" }),
-      when: t("date.yesterday"),
-    },
-    { amount: -100, text: t("shop.history.protector"), when: t("day.mon") },
-  ];
+  const { neurobitsHistory } = useData();
+  if (neurobitsHistory.length === 0) return <p className="muted">{t("shop.history.empty")}</p>;
   return (
     <table className="table">
       <tbody>
-        {entries.map((entry) => (
-          <tr key={entry.text}>
+        {neurobitsHistory.map((entry) => (
+          <tr key={entry.id}>
             <td>{entry.amount > 0 ? `+${entry.amount}` : entry.amount}</td>
             <td>{entry.text}</td>
             <td>{entry.when}</td>

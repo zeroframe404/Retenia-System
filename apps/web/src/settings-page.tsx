@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { useData } from "./data";
 import { languageNames, languages, type MessageKey } from "./messages";
 import { useSession } from "./session-context";
 import { textSizes, themes } from "./settings";
@@ -7,11 +8,7 @@ import { Page } from "./shell/page";
 import { Bar, Check, Segmented } from "./ui/controls";
 import { useNotice } from "./ui/toast";
 
-const assistants = [
-  { name: "Claude", connected: true },
-  { name: "ChatGPT", connected: false },
-  { name: "Cursor", connected: false },
-];
+const assistants = ["Claude", "ChatGPT", "Cursor"];
 
 export function SettingsPage() {
   const { settings, update, t } = useSettings();
@@ -97,29 +94,29 @@ function Study() {
   );
 }
 
+const AI_LIMIT = 10;
+
 function Ai() {
-  const { t } = useSettings();
+  const { settings, t } = useSettings();
   const notify = useNotice();
+  const { aiSpent } = useData();
+  const spent = aiSpent.toLocaleString(settings.language, { minimumFractionDigits: 2 });
   return (
     <Section id="ia" title={t("settings.ai")}>
       <div className="setting">
         {t("settings.aiLimit")}
-        <span>{t("settings.aiLimit.value", { amount: "10" })}</span>
+        <span>{t("settings.aiLimit.value", { amount: AI_LIMIT })}</span>
       </div>
-      <p className="muted">{t("settings.aiUsed", { amount: "3,20" })}</p>
-      <Bar value={0.32} label={t("settings.aiUsage")} />
+      <p className="muted">{t("settings.aiUsed", { amount: spent })}</p>
+      <Bar value={aiSpent / AI_LIMIT} label={t("settings.aiUsage")} />
       <h3>{t("settings.mcp")}</h3>
       <ul className="stack">
-        {assistants.map((assistant) => (
-          <li className="setting" key={assistant.name}>
-            {assistant.name}
-            {assistant.connected ? (
-              <span className="state mastered">{t("settings.mcp.connected")}</span>
-            ) : (
-              <button type="button" className="btn" onClick={() => notify("settings.mcp.demo")}>
-                {t("settings.mcp.connect")}
-              </button>
-            )}
+        {assistants.map((name) => (
+          <li className="setting" key={name}>
+            {name}
+            <button type="button" className="btn" onClick={() => notify("notice.soon")}>
+              {t("settings.mcp.connect")}
+            </button>
           </li>
         ))}
       </ul>
@@ -127,12 +124,12 @@ function Ai() {
   );
 }
 
-const dataActions: [MessageKey, MessageKey][] = [
-  ["settings.backup", "settings.backup.done"],
-  ["settings.restore", "settings.restore.demo"],
-  ["settings.exportAll", "settings.exportAll.demo"],
-  ["settings.importAnki", "settings.importAnki.demo"],
-  ["settings.importRoute", "settings.importRoute.demo"],
+const dataActions: MessageKey[] = [
+  "settings.backup",
+  "settings.restore",
+  "settings.exportAll",
+  "settings.importAnki",
+  "settings.importRoute",
 ];
 
 function Data() {
@@ -140,10 +137,9 @@ function Data() {
   const notify = useNotice();
   return (
     <Section id="datos" title={t("settings.data")}>
-      <p className="muted">{t("settings.lastCopy", { time: "9:12" })}</p>
       <div className="actions">
-        {dataActions.map(([label, notice]) => (
-          <button type="button" className="btn" key={label} onClick={() => notify(notice)}>
+        {dataActions.map((label) => (
+          <button type="button" className="btn" key={label} onClick={() => notify("notice.soon")}>
             {t(label)}
           </button>
         ))}

@@ -47,7 +47,7 @@ export function Shell() {
         <NavLink className="brand" to="/">
           Retenia
         </NavLink>
-        <button type="button" className="search" onClick={() => notify("demo.search")}>
+        <button type="button" className="search" onClick={() => notify("notice.soon")}>
           {t("nav.search")}
         </button>
         <nav className="nav" aria-label={t("nav.label")}>

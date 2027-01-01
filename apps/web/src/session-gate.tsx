@@ -134,7 +134,7 @@ function SignedOutPage({ onAgain }: { onAgain: () => void }) {
       <button type="button" className="btn primary big block" onClick={onAgain}>
         {t("signedOut.again")}
       </button>
-      <button type="button" className="btn big block" onClick={() => notify("signedOut.home.demo")}>
+      <button type="button" className="btn big block" onClick={() => notify("notice.soon")}>
         {t("signedOut.home")}
       </button>
     </GateFrame>

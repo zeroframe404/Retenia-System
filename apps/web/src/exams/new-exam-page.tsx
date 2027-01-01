@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { course, examTopics, nextExam } from "../demo/data";
+import { Link, useSearchParams } from "react-router";
+import { useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
 import { Check, Segmented } from "../ui/controls";
@@ -13,24 +13,21 @@ type Day = (typeof days)[number];
 type Time = { unit: (typeof units)[number]; amount: number };
 type Week = Partial<Record<Day, Time>>;
 
-const initialWeek: Week = {
-  mon: { unit: "hours", amount: 1 },
-  tue: { unit: "minutes", amount: 30 },
-  thu: { unit: "hours", amount: 2 },
-  sat: { unit: "minutes", amount: 15 },
-};
 const fallbackTime: Time = { unit: "hours", amount: 1 };
 
 export function NewExamPage() {
   const { t } = useSettings();
   const notify = useNotice();
-  const navigate = useNavigate();
   const [params] = useSearchParams();
-  const editing = params.has("editar");
-  const [week, setWeek] = useState(initialWeek);
-  const [general, setGeneral] = useState<Time>({ unit: "hours", amount: 2 });
+  const { course, exam } = useData();
+  // Solo al editar hay algo que traer; un examen nuevo empieza en blanco.
+  const editing = params.has("editar") && exam !== null;
+  const saved = editing ? exam : null;
+  const [week, setWeek] = useState<Week>({});
+  const [general, setGeneral] = useState<Time>(fallbackTime);
   const [advanced, setAdvanced] = useState(false);
-  const [topics, setTopics] = useState<string[]>(examTopics.map((topic) => topic.name));
+  const examTopics = saved?.topics ?? [];
+  const [topics, setTopics] = useState<string[]>(() => examTopics.map((topic) => topic.name));
 
   const toggleDay = (day: Day) => {
     const { [day]: current, ...rest } = week;
@@ -39,8 +36,7 @@ export function NewExamPage() {
 
   const create = (event: FormEvent) => {
     event.preventDefault();
-    notify("newExam.demo");
-    navigate("/examenes");
+    notify("newExam.unavailable");
   };
 
   const title = t(editing ? "newExam.editTitle" : "newExam.title");
@@ -58,17 +54,21 @@ export function NewExamPage() {
         <form className="stack" onSubmit={create}>
           <label className="field">
             {t("newExam.name")}
-            <input className="input" defaultValue={nextExam.name} required />
+            <input className="input" defaultValue={saved?.name} required />
           </label>
           <label className="field">
             {t("newExam.course")}
             <select className="input">
-              <option>{course.name}</option>
+              {course ? (
+                <option>{course.name}</option>
+              ) : (
+                <option value="">{t("newExam.noCourse")}</option>
+              )}
             </select>
           </label>
           <label className="field">
             {t("newExam.date")}
-            <input className="input" type="date" defaultValue={nextExam.date} required />
+            <input className="input" type="date" defaultValue={saved?.date} required />
           </label>
 
           <fieldset className="group">
@@ -119,6 +119,7 @@ export function NewExamPage() {
           <fieldset className="group">
             <legend>{t("newExam.topics")}</legend>
             <p className="muted">{t("newExam.topics.note")}</p>
+            {examTopics.length === 0 && <p className="muted">{t("newExam.noTopics")}</p>}
             {examTopics.map((topic) => (
               <div className="topic" key={topic.name}>
                 <Check

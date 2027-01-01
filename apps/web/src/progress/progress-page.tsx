@@ -1,15 +1,5 @@
 import { Link, useSearchParams } from "react-router";
-import {
-  conceptLinks,
-  conceptMap,
-  concepts,
-  course,
-  masteredSeries,
-  mistakes,
-  type Proof,
-  progressTotals,
-  reviewsPerDay,
-} from "../demo/data";
+import { type Proof, useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
 import { Segmented } from "../ui/controls";
@@ -18,14 +8,14 @@ import { useNotice } from "../ui/toast";
 
 const views = ["concepts", "map", "errors"] as const;
 const viewParams = { concepts: "conceptos", map: "mapa", errors: "errores" } as const;
-const reviewsColumns = reviewsPerDay.map((value, day) => ({ day, value }));
-const maxReviews = Math.max(...reviewsPerDay);
 const totals = ["mastered", "inProgress", "review", "new"] as const;
 
 export function ProgressPage() {
   const { t } = useSettings();
   const notify = useNotice();
   const [params, setParams] = useSearchParams();
+  const { course, progress, reviewsPerDay } = useData();
+  const maxReviews = Math.max(...reviewsPerDay);
   const view = views.find((name) => viewParams[name] === params.get("vista")) ?? "concepts";
 
   return (
@@ -33,10 +23,10 @@ export function ProgressPage() {
       title={t("progress.title")}
       actions={
         <>
-          <button type="button" className="btn" onClick={() => notify("progress.export.demo")}>
+          <button type="button" className="btn" onClick={() => notify("notice.soon")}>
             {t("progress.export")}
           </button>
-          <button type="button" className="btn" onClick={() => notify("progress.share.demo")}>
+          <button type="button" className="btn" onClick={() => notify("notice.soon")}>
             {t("progress.share")}
           </button>
         </>
@@ -45,7 +35,7 @@ export function ProgressPage() {
       <div className="filters">
         <select className="input auto" aria-label={t("progress.route")}>
           <option>{t("progress.route.all")}</option>
-          <option>{course.name}</option>
+          {course && <option>{course.name}</option>}
         </select>
         <select className="input auto" aria-label={t("progress.period")}>
           <option>{t("progress.period.month")}</option>
@@ -57,7 +47,7 @@ export function ProgressPage() {
         {totals.map((name) => (
           <div key={name} className={name}>
             <dt>{t(`progress.${name}`)}</dt>
-            <dd>{progressTotals[name]}</dd>
+            <dd>{progress.totals[name]}</dd>
           </div>
         ))}
       </dl>
@@ -65,19 +55,29 @@ export function ProgressPage() {
       <div className="columns-2 even">
         <figure className="card stack">
           <figcaption>{t("progress.masteredChart")}</figcaption>
-          <LineChart values={masteredSeries} label={t("progress.masteredChart")} />
+          {progress.masteredSeries.length > 1 ? (
+            <LineChart values={progress.masteredSeries} label={t("progress.masteredChart")} />
+          ) : (
+            <p className="muted">{t("progress.noData")}</p>
+          )}
         </figure>
         <figure className="card stack">
           <figcaption>{t("progress.reviewsChart")}</figcaption>
-          <div
-            className="columns"
-            role="img"
-            aria-label={`${t("progress.reviewsChart")}: ${reviewsPerDay.join(", ")}`}
-          >
-            {reviewsColumns.map(({ day, value }) => (
-              <span key={day} style={{ height: `${(value / maxReviews) * 100}%` }} />
-            ))}
-          </div>
+          {reviewsPerDay.length > 0 ? (
+            <div
+              className="columns"
+              role="img"
+              aria-label={`${t("progress.reviewsChart")}: ${reviewsPerDay.join(", ")}`}
+            >
+              {reviewsPerDay
+                .map((value, day) => ({ day, value }))
+                .map(({ day, value }) => (
+                  <span key={day} style={{ height: `${(value / maxReviews) * 100}%` }} />
+                ))}
+            </div>
+          ) : (
+            <p className="muted">{t("progress.noData")}</p>
+          )}
         </figure>
       </div>
 
@@ -129,6 +129,8 @@ function ProofCell({ proof }: { proof: Proof }) {
 function Concepts() {
   const { t } = useSettings();
   const notify = useNotice();
+  const { concepts } = useData().progress;
+  if (concepts.length === 0) return <p>{t("progress.noConcepts")}</p>;
   return (
     <>
       <div className="scroll">
@@ -147,11 +149,7 @@ function Concepts() {
             {concepts.map((concept) => (
               <tr key={concept.name}>
                 <td>
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={() => notify("progress.attempts.demo")}
-                  >
+                  <button type="button" className="link" onClick={() => notify("notice.soon")}>
                     {concept.name}
                   </button>
                 </td>
@@ -177,14 +175,15 @@ function Concepts() {
   );
 }
 
-const links = conceptLinks.flatMap(([a, b]) => {
-  const from = conceptMap[a];
-  const to = conceptMap[b];
-  return from && to ? [{ from, to }] : [];
-});
-
 function ConceptMap() {
   const { t } = useSettings();
+  const { map, links: pairs } = useData().progress;
+  if (map.length === 0) return <p>{t("progress.noConcepts")}</p>;
+  const links = pairs.flatMap(([a, b]) => {
+    const from = map[a];
+    const to = map[b];
+    return from && to ? [{ from, to }] : [];
+  });
   return (
     <>
       <div className="map card">
@@ -200,7 +199,7 @@ function ConceptMap() {
           ))}
         </svg>
         <ul>
-          {conceptMap.map((concept) => (
+          {map.map((concept) => (
             <li
               key={concept.name}
               className={`concept ${concept.status}`}
@@ -223,6 +222,8 @@ function ConceptMap() {
 
 function Mistakes() {
   const { t } = useSettings();
+  const { mistakes } = useData().progress;
+  if (mistakes.length === 0) return <p>{t("progress.noMistakes")}</p>;
   return (
     <ul className="rows">
       {mistakes.map((mistake) => (

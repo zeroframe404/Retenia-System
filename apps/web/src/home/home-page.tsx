@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { demoName } from "../demo/data";
 import { useSession } from "../session-context";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
@@ -18,13 +17,13 @@ export function HomePage() {
     phone: loadWidgets("phone"),
   }));
   const ids = saved[device];
-  // En el uso local el servidor no sabe cómo te llamas.
-  const name = signOut ? user.name : demoName;
+  // En el uso local el servidor no sabe cómo te llamas, así que saluda sin nombre.
+  const greeting = signOut ? t("home.greeting", { name: user.name }) : t("home.greetingPlain");
 
   return (
     <Page
       title={t("nav.home")}
-      heading={device === "phone" ? t("nav.home") : t("home.greeting", { name })}
+      heading={device === "phone" ? t("nav.home") : greeting}
       counters="all"
       beside={
         <Link className="icon-btn" to="/widgets" aria-label={t("home.editWidgets")}>

@@ -24,8 +24,9 @@ export const es = {
   "summary.inDays": "En {days} días",
   "summary.home": "Volver a Inicio",
   "summary.rest": "Descansar 5 min",
-  "summary.rest.done": "Descansá 5 minutos. Te avisamos al volver.",
+  "summary.rest.done": "Descansá 5 minutos.",
   "summary.errors": "Revisar mis {count} errores",
+  "study.empty": "Todavía no hay nada para practicar.",
 };
 
 export const en: Record<keyof typeof es, string> = {
@@ -54,6 +55,7 @@ export const en: Record<keyof typeof es, string> = {
   "summary.inDays": "In {days} days",
   "summary.home": "Back to Home",
   "summary.rest": "Rest 5 minutes",
-  "summary.rest.done": "Rest for 5 minutes. We’ll tell you when to come back.",
+  "summary.rest.done": "Rest for 5 minutes.",
   "summary.errors": "Review my {count} mistakes",
+  "study.empty": "Nothing to practise yet.",
 };

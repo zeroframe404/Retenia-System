@@ -1,7 +1,6 @@
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { summary } from "../demo/data";
-import { useDemo } from "../demo/demo-context";
+import { useData } from "../data";
 import { useSession } from "../session-context";
 import { useSettings } from "../settings-context";
 import { Icon } from "../ui/icon";
@@ -66,17 +65,15 @@ export function Page(props: PageProps) {
 
 function Counters({ show }: { show: "all" | "neurobits" }) {
   const { settings, t } = useSettings();
-  const { neurobits } = useDemo();
+  const { neurobits, streakDays } = useData();
   if (!settings.rewards) return null;
   return (
     <div className="counters">
       {show === "all" && (
-        <span className="counter" title={t("header.streak", { days: summary.streakDays })}>
+        <span className="counter" title={t("header.streak", { days: streakDays })}>
           <Icon name="fire" />
-          <span aria-hidden="true">{summary.streakDays}</span>
-          <span className="visually-hidden">
-            {t("header.streak", { days: summary.streakDays })}
-          </span>
+          <span aria-hidden="true">{streakDays}</span>
+          <span className="visually-hidden">{t("header.streak", { days: streakDays })}</span>
         </span>
       )}
       <Link className="counter" to="/tienda">
@@ -122,7 +119,7 @@ function UserMenu() {
             type="button"
             onClick={() => {
               close();
-              notify("demo.profile");
+              notify("notice.soon");
             }}
           >
             {t("header.profile")}

@@ -1,4 +1,4 @@
-# Interfaz del diseño final, con datos de ejemplo
+# Interfaz del diseño final
 
 Estado: propuesta en marcha. Thomi pidió «hacer realidad el boceto de Figma» y todavía no respondió a la propuesta; se construye en una rama aparte y se puede cambiar.
 
@@ -21,17 +21,17 @@ Ver y corregir el diseño final en la app real, en PC y celular, antes de progra
 
 ## Enfoques considerados
 
-1. **Interfaz completa con datos de ejemplo** (elegido). El diseño se ve entero en poco tiempo; las pantallas todavía no guardan nada real.
+1. **Interfaz completa con datos de ejemplo** (elegido al empezar). El diseño se ve entero en poco tiempo; las pantallas todavía no guardan nada real. Después Thomi pidió sacar los datos de ejemplo para empezar a construir, y las pantallas quedaron vacías.
 2. **Cada pantalla completa antes de la siguiente.** Se puede usar antes, pero el diseño tarda mucho en verse y Rutas depende de Materiales y de la IA.
 3. **Rehacer la app de cero.** Descartado: la base actual (React, Fastify, SQLite, sesión) ya sirve en la PC y en un VPS.
 
 ## Cómo está hecho
 
 - CSS propio con las variables de Figma como tokens. Sin Tailwind ni librerías de componentes.
-- Los datos de ejemplo viven en `apps/web/src/demo/`, con valores tipados (fechas, estados, números), no frases armadas, para que después los reemplace la API sin tocar las pantallas.
-- Los textos de la interfaz siguen en español e inglés. El contenido de ejemplo (materias, apuntes, preguntas) va solo en español, como lo escribiría quien estudia.
+- No hay datos de ejemplo. `apps/web/src/data.ts` define los tipos (fechas, estados, números, no frases armadas) y arranca vacío, para que después lo llene la API sin tocar las pantallas. Las pruebas cargan sus propios datos.
+- Los textos de la interfaz siguen en español e inglés.
 - Los widgets elegidos y su orden se guardan en el navegador: cada dispositivo tiene los suyos.
-- Donde el diseño muestra «Demo: acá…», la app muestra ese mismo aviso.
+- Los botones de lo que todavía no existe avisan «Todavía no está disponible».
 
 ## Decisiones de Claude, para revisar
 

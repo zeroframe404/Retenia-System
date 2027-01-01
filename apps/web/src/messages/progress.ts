@@ -1,9 +1,7 @@
 export const es = {
   "progress.title": "Progreso",
   "progress.export": "Exportar",
-  "progress.export.demo": "Demo: acá se descarga tu progreso.",
   "progress.share": "Compartir",
-  "progress.share.demo": "Demo: acá se crea un enlace para compartir.",
   "progress.route": "Ruta",
   "progress.route.all": "Todas las rutas",
   "progress.period": "Período",
@@ -35,17 +33,17 @@ export const es = {
   "progress.proof.partial": "A medias",
   "progress.proof.no": "Pendiente",
   "progress.hint": "Toca cualquier número para ver los intentos que lo forman.",
-  "progress.attempts.demo": "Demo: acá vas a ver los intentos.",
   "progress.mapNote": "Cada línea es un requisito: un tema se abre al dominar el anterior.",
   "progress.practice": "Practicar",
+  "progress.noData": "Todavía no hay datos.",
+  "progress.noConcepts": "Todavía no hay conceptos.",
+  "progress.noMistakes": "No hay errores para repasar.",
 };
 
 export const en: Record<keyof typeof es, string> = {
   "progress.title": "Progress",
   "progress.export": "Export",
-  "progress.export.demo": "Demo: your progress downloads from here.",
   "progress.share": "Share",
-  "progress.share.demo": "Demo: a share link is created here.",
   "progress.route": "Path",
   "progress.route.all": "All paths",
   "progress.period": "Period",
@@ -77,7 +75,9 @@ export const en: Record<keyof typeof es, string> = {
   "progress.proof.partial": "Halfway",
   "progress.proof.no": "Pending",
   "progress.hint": "Tap any number to see the attempts behind it.",
-  "progress.attempts.demo": "Demo: you’ll see the attempts here.",
   "progress.mapNote": "Each line is a requirement: a topic opens when you master the previous one.",
   "progress.practice": "Practice",
+  "progress.noData": "No data yet.",
+  "progress.noConcepts": "No concepts yet.",
+  "progress.noMistakes": "No mistakes to review.",
 };
