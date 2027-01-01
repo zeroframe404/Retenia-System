@@ -6,6 +6,8 @@ import "./styles/shell.css";
 import "./styles/home.css";
 import "./styles/study.css";
 import "./styles/screens.css";
+import "./styles/score.css";
+import "./styles/color.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";

@@ -109,8 +109,12 @@ export interface StudyData {
   streakDays: number;
   daysThisWeek: number;
   weeklyGoal: number;
+  /** La racha más larga hasta ahora, que es la marca a superar. */
+  bestStreakDays: number;
+  studiedToday: boolean;
   pendingReviews: number;
   studiedMinutes: number;
+  /** Repasos de cada día, del más viejo a hoy. */
   reviewsPerDay: number[];
   neurobits: number;
   protectors: number;
@@ -142,6 +146,8 @@ export const emptyData: StudyData = {
   streakDays: 0,
   daysThisWeek: 0,
   weeklyGoal: 5,
+  bestStreakDays: 0,
+  studiedToday: false,
   pendingReviews: 0,
   studiedMinutes: 0,
   reviewsPerDay: [],

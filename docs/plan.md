@@ -173,6 +173,19 @@ Propuestas de Claude, sin confirmar:
 - Propuesta de Claude, sin confirmar: antes de borrar o reemplazar datos, el asistente pide confirmación, y nunca modifica los intentos de estudio.
 - La moneda se llama Neurobits.
 
+### Color, semáforo y evolución
+
+Pedido por Thomi el 1 de enero de 2027: jugar más con los colores y los diseños, mostrar siempre un semáforo o una evolución, y que al entrar den ganas de competir y de ir por más.
+
+Resuelto por Claude, a revisar por Thomi (las reglas están en `packages/core/src/motivation.ts`):
+
+- Todas las pantallas con menú y el fin de sesión tienen un marcador. En Inicio es grande; en el resto, una franja.
+- **Semáforo:** apagado hasta la primera sesión. Rojo si para cumplir la meta semanal hacen falta todos los días que quedan o ya no alcanzan; amarillo si hay repasos pendientes; verde si no.
+- **Evolución:** Semilla, Brote, Planta, Árbol y Bosque, con 0, 1, 5, 15 y 40 conceptos dominados. El nivel baja si un concepto deja de estar dominado.
+- **Competencia:** contra uno mismo, porque hay una sola cuenta: los repasos de esta semana contra los de la anterior, y la racha récord.
+- Al apagar las recompensas en Ajustes se ocultan la carrera, la meta semanal y el récord; quedan el semáforo y la planta.
+- Cada sección tiene su color. El azul sigue marcando lo dominado y el naranja, lo que toca hacer ahora.
+
 ## Fases
 
 Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-fase es un pull request con sus pruebas. Una fase se cierra cuando cumple sus criterios y el CI pasa en Ubuntu y Windows.
@@ -192,7 +205,7 @@ Estado: 0.1 a 0.5 hechas; sigue la fase 1. La 0.6 está en pausa.
 
 ### Interfaz del diseño final
 
-Estado: construida sin datos de ejemplo (las pantallas arrancan vacías), pendiente de que Thomi la revise. No forma parte de las nueve fases: se hace antes para ver y corregir el diseño en la app. Detalle en [la especificación](superpowers/specs/2026-12-30-interfaz-design.md).
+Estado: construida sin datos de ejemplo (las pantallas arrancan vacías) y con color, semáforo y evolución, pendiente de que Thomi la revise. No forma parte de las nueve fases: se hace antes para ver y corregir el diseño en la app. Detalle en [la especificación](superpowers/specs/2026-12-30-interfaz-design.md).
 
 - Todas las pantallas de «UI Escritorio» y «UI Móvil» del [Figma](https://www.figma.com/design/bAApyFx9bdvvVwf1YKEjJd), navegables en PC y celular.
 - Las pantallas leen sus datos de `apps/web/src/data.ts`, que arranca vacío. Cada fase llena su parte con datos reales.

@@ -1,6 +1,7 @@
 import { sessionNeurobits } from "@retenia/core";
 import { Link, Navigate } from "react-router";
 import { useData } from "../data";
+import { Scoreboard } from "../score/scoreboard";
 import { useSettings } from "../settings-context";
 import { useNotice } from "../ui/toast";
 import { usePageTitle } from "../use-page-title";
@@ -16,6 +17,7 @@ export function SummaryPage() {
   return (
     <main className="full narrow center">
       <h1>{t("summary.title")}</h1>
+      <Scoreboard variant="strip" />
       <dl className="stats">
         <div>
           <dt>{t("summary.exercises")}</dt>

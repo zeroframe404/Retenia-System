@@ -19,6 +19,14 @@
   --night-active: #243577;
   --night-ink: #b9c3ea;
   --bad: light-dark(#b3261e, #ff9d94);
+  /* Semáforo y colores de sección. */
+  --go: #2fd181;
+  --wait: #ffcb2e;
+  --stop: #ff5a5f;
+  --green: #12875a;
+  --teal: #0b7f8c;
+  --violet: #6d3fe0;
+  --board: light-dark(#101d4f, #1a2557);
   --locked: light-dark(#e8ebf4, #222949);
   --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --body: "Lexend Variable", system-ui, sans-serif;

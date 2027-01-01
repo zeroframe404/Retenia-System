@@ -265,3 +265,68 @@ describe("Ajustes", () => {
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeTruthy();
   });
 });
+
+describe("Marcador", () => {
+  const board = () => screen.getByRole("region", { name: "Tu marcador" });
+  // El miércoles 6 de enero de 2027.
+  const wednesday = new Date(2027, 0, 6, 12);
+  // La semana anterior entera (20 repasos) y de lunes a miércoles de esta (13).
+  const active = {
+    streakDays: 3,
+    bestStreakDays: 8,
+    daysThisWeek: 2,
+    studiedToday: true,
+    reviewsPerDay: [5, 0, 4, 6, 0, 3, 2, 8, 1, 4],
+    progress: { ...emptyData.progress, totals: { mastered: 3, inProgress: 0, review: 0, new: 0 } },
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(wednesday);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("invita a empezar cuando todavía no hay actividad", () => {
+    open();
+    expect(within(board()).getByRole("heading", { name: "Listo para arrancar" })).toBeTruthy();
+    expect(within(board()).getByRole("heading", { name: "Semilla" })).toBeTruthy();
+    expect(within(board()).getByText("Esta semana marcas el número a vencer.")).toBeTruthy();
+    expect(within(board()).getByRole("link", { name: "Crear mi primera ruta" })).toBeTruthy();
+  });
+
+  it("muestra el semáforo, el nivel y cuánto falta para ganarle a la semana pasada", () => {
+    open("/", null, active);
+    const score = within(board());
+    expect(score.getByRole("heading", { name: "Vas al día" })).toBeTruthy();
+    expect(score.getByText("Días que faltan para tu meta de la semana: 3.")).toBeTruthy();
+    expect(score.getByRole("heading", { name: "Brote" })).toBeTruthy();
+    expect(score.getByText("Conceptos dominados: 3 de 5 para llegar a Planta.")).toBeTruthy();
+    expect(score.getByText("Repasos que te faltan para ganarle: 8.")).toBeTruthy();
+    expect(score.getByText("Tu racha récord: 8 días")).toBeTruthy();
+  });
+
+  it("avisa cuando ya no queda margen para la meta", () => {
+    // El viernes, con 2 de 5 días y hoy ya hecho, quedan 2 días para los 3 que faltan.
+    vi.setSystemTime(new Date(2027, 0, 8, 12));
+    open("/", null, active);
+    expect(within(board()).getByRole("heading", { name: "Se te escapa la semana" })).toBeTruthy();
+  });
+
+  it("acompaña en las demás pantallas", () => {
+    for (const path of ["/rutas", "/materiales", "/progreso", "/ajustes"]) {
+      open(path, null, { ...active, pendingReviews: 4 });
+      const heading = within(board()).getByRole("heading", { name: "Tienes repasos esperando" });
+      expect(heading).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it("no muestra carrera ni racha si se apagan las recompensas", () => {
+    localStorage.setItem("retenia.settings", JSON.stringify({ rewards: false }));
+    open("/", null, active);
+    expect(within(board()).getByRole("heading", { name: "Brote" })).toBeTruthy();
+    expect(within(board()).queryByText(/semana pasada|racha/)).toBeNull();
+  });
+});

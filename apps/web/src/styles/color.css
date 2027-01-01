@@ -1,0 +1,262 @@
+/* Color por sección y por widget. Va después del resto para sumar color sin repetir
+   las reglas de cada pantalla. El azul sigue marcando lo dominado y el naranja, lo que
+   toca hacer ahora. */
+
+/* Cada sección: un color en su icono del menú, en su título y en el fondo de arriba. */
+.nav a .icon,
+.nav a.active .icon {
+  color: var(--nav-color, currentColor);
+}
+
+.nav a[href="/"] {
+  --nav-color: #ff9a4d;
+}
+
+.nav a[href="/rutas"] {
+  --nav-color: #7ea2ff;
+}
+
+.nav a[href="/materiales"] {
+  --nav-color: #38d6d0;
+}
+
+.nav a[href="/examenes"] {
+  --nav-color: #b79bff;
+}
+
+.nav a[href="/progreso"] {
+  --nav-color: #3ddc91;
+}
+
+.nav a[href="/tienda"] {
+  --nav-color: #ffd04a;
+}
+
+.nav a[href="/ajustes"],
+.nav a[href="/mas"] {
+  --nav-color: #b9c3ea;
+}
+
+/* El fondo va en `main` para que llegue hasta los bordes, no solo hasta el ancho de la
+   página. */
+main:has(> .page) {
+  --accent: var(--orange);
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 18rem
+  );
+}
+
+main:has(> [data-section="rutas"]) {
+  --accent: var(--blue);
+}
+
+main:has(> [data-section="materiales"]) {
+  --accent: var(--teal);
+}
+
+main:has(> [data-section="examenes"]) {
+  --accent: var(--violet);
+}
+
+main:has(> [data-section="progreso"]) {
+  --accent: var(--green);
+}
+
+main:has(> [data-section="tienda"]) {
+  --accent: var(--wait);
+}
+
+main:has(> [data-section="ajustes"]),
+main:has(> [data-section="mas"]) {
+  --accent: #6b78a8;
+}
+
+.section-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: #fff;
+}
+
+[data-section="tienda"] .section-icon {
+  color: #131c3a;
+}
+
+.section-icon .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+/* Botones y caminos con volumen, como fichas de un juego. */
+.btn.primary {
+  box-shadow: 0 3px 0 #b85200;
+}
+
+.btn.solid {
+  box-shadow: 0 3px 0 #12308f;
+}
+
+.btn.primary:active,
+.btn.solid:active {
+  box-shadow: none;
+  translate: 0 3px;
+}
+
+.lesson .node {
+  box-shadow: 0 5px 0 rgb(19 28 58 / 25%);
+}
+
+.lesson.current .node {
+  box-shadow:
+    0 0 0 5px var(--orange-soft),
+    0 7px 0 5px #b85200;
+}
+
+/* Widgets de Inicio: cada uno se reconoce por su color. */
+.widget {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--tone, var(--blue)) 45%, var(--surface));
+  background: color-mix(in srgb, var(--tone, var(--blue)) 11%, var(--surface));
+}
+
+.widget-session,
+.widget-streak,
+.widget-pending {
+  --tone: var(--orange);
+}
+
+.widget-weather,
+.widget-sounds {
+  --tone: #1c9be8;
+}
+
+.widget-calendar,
+.widget-countdown,
+.widget-timer {
+  --tone: var(--violet);
+}
+
+.widget-reminders,
+.widget-shortcuts {
+  --tone: var(--teal);
+}
+
+.widget-note {
+  --tone: var(--wait);
+}
+
+.widget-music {
+  --tone: #e0489b;
+}
+
+.widget-word,
+.widget-studyTime {
+  --tone: var(--green);
+}
+
+.widget .widget-heading {
+  color: var(--ink);
+}
+
+.widget-heading h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.45rem;
+  border-radius: 0.2rem;
+  background: var(--tone, var(--blue));
+}
+
+/* Dos llenos, para que Inicio tenga peso: el examen y la hora. */
+.widget-exam {
+  border-color: var(--violet);
+  background: var(--violet);
+}
+
+.widget-exam .widget-heading h2,
+.widget-clock .widget-heading h2,
+.widget-clock .widget-heading,
+.widget-clock .muted {
+  color: #fff;
+}
+
+.widget-exam .widget-heading h2::before {
+  background: #fff;
+}
+
+.widget-clock {
+  --tone: #ffb070;
+  border-color: var(--board);
+  background: var(--board);
+  color: #fff;
+}
+
+.widget-clock .dial {
+  stroke: #ffb070;
+}
+
+.widget-clock .icon-btn {
+  color: #fff;
+}
+
+.widget-clock :focus-visible {
+  outline-color: #fff;
+}
+
+.month .today {
+  background: var(--violet);
+}
+
+.track .cover {
+  background: linear-gradient(135deg, #e0489b, var(--orange));
+}
+
+.columns span:nth-child(4n + 2) {
+  background: var(--teal);
+}
+
+.columns span:nth-child(4n + 3) {
+  background: var(--violet);
+}
+
+.columns span:nth-child(4n) {
+  background: var(--orange);
+}
+
+/* Progreso: cada total con su color. */
+.stats > div {
+  --tone: var(--blue);
+  border-color: color-mix(in srgb, var(--tone) 45%, var(--surface));
+  background: color-mix(in srgb, var(--tone) 11%, var(--surface));
+}
+
+.stats > .inProgress {
+  --tone: var(--orange);
+}
+
+.stats > .review {
+  --tone: var(--wait);
+}
+
+.stats > .new {
+  --tone: var(--violet);
+}
+
+/* Tienda */
+.characters .preview {
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+}
+
+.characters li:nth-child(2) .preview {
+  background: linear-gradient(135deg, var(--teal), var(--green));
+}
+
+.characters li:nth-child(3) .preview {
+  background: linear-gradient(135deg, var(--wait), var(--orange));
+}
