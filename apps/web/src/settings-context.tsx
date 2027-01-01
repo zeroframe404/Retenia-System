@@ -1,11 +1,11 @@
 import { createContext, type ReactNode, use, useLayoutEffect, useState } from "react";
-import { type MessageKey, messages } from "./messages";
+import { format, type MessageKey, type MessageParams, messages } from "./messages";
 import { applySettings, loadSettings, type Settings, saveSettings } from "./settings";
 
 interface SettingsContextValue {
   settings: Settings;
   update: (change: Partial<Settings>) => void;
-  t: (key: MessageKey) => string;
+  t: (key: MessageKey, params?: MessageParams) => string;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -20,7 +20,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings(next);
     saveSettings(next);
   };
-  const t = (key: MessageKey) => messages[settings.language][key];
+  const t = (key: MessageKey, params?: MessageParams) =>
+    format(messages[settings.language][key], params);
 
   return <SettingsContext value={{ settings, update, t }}>{children}</SettingsContext>;
 }

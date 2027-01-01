@@ -1,5 +1,4 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
-import { Choice } from "./choice";
 import { languageNames, languages, type MessageKey } from "./messages";
 import {
   loadSession,
@@ -11,18 +10,25 @@ import {
 } from "./session";
 import { SessionContext } from "./session-context";
 import { useSettings } from "./settings-context";
+import { Segmented } from "./ui/controls";
+import { useNotice } from "./ui/toast";
 import { usePageTitle } from "./use-page-title";
 
 /** Muestra la app solo si hay una sesión abierta. */
 export function SessionGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: "loading" });
+  // Distingue «acabas de salir» de «todavía no entraste».
+  const [left, setLeft] = useState(false);
 
   const load = useCallback(async () => setState(await loadSession()), []);
   useEffect(() => void load(), [load]);
 
   const leave = async () => {
     const closed = await signOut();
-    if (closed) setState({ status: "signedOut" });
+    if (closed) {
+      setLeft(true);
+      setState({ status: "signedOut" });
+    }
     return closed;
   };
 
@@ -34,6 +40,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
         </SessionContext>
       );
     case "signedOut":
+      if (left) return <SignedOutPage onAgain={() => setLeft(false)} />;
       return (
         <SignInPage onSignIn={(user) => setState({ status: "signedIn", user, local: false })} />
       );
@@ -52,6 +59,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
 function SignInPage({ onSignIn }: { onSignIn: (user: User) => void }) {
   const { t } = useSettings();
+  const notify = useNotice();
   const [error, setError] = useState<SignInError | null>(null);
   const [busy, setBusy] = useState(false);
   usePageTitle(t("login.submit"));
@@ -68,25 +76,67 @@ function SignInPage({ onSignIn }: { onSignIn: (user: User) => void }) {
   };
 
   return (
-    <GateFrame title={t("login.title")}>
+    <GateFrame>
+      <p className="muted">{t("login.tagline")}</p>
       <form onSubmit={submit}>
         <label className="field">
           {t("login.name")}
-          <input name="name" autoComplete="username" autoCapitalize="none" required />
+          <input
+            className="input"
+            name="name"
+            autoComplete="username"
+            autoCapitalize="none"
+            placeholder={t("login.name.placeholder")}
+            required
+          />
         </label>
         <label className="field">
           {t("login.password")}
-          <input name="password" type="password" autoComplete="current-password" required />
+          <input
+            className="input"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
         </label>
         {error && (
           <p className="error" role="alert">
             {t(`login.error.${error}`)}
           </p>
         )}
-        <button type="submit" className="button primary" disabled={busy}>
+        <button type="submit" className="btn primary big block" disabled={busy}>
           {t(busy ? "login.submitting" : "login.submit")}
         </button>
       </form>
+      <p className="or muted">{t("login.or")}</p>
+      <button type="button" className="btn big block" onClick={() => notify("login.unavailable")}>
+        <span className="google" aria-hidden="true">
+          G
+        </span>
+        {t("login.google")}
+      </button>
+      <button type="button" className="btn big block" onClick={() => notify("login.unavailable")}>
+        {t("login.innovarh")}
+      </button>
+    </GateFrame>
+  );
+}
+
+function SignedOutPage({ onAgain }: { onAgain: () => void }) {
+  const { t } = useSettings();
+  const notify = useNotice();
+  usePageTitle(t("signedOut.title"));
+  return (
+    <GateFrame>
+      <h2>{t("signedOut.title")}</h2>
+      <p className="muted">{t("signedOut.body")}</p>
+      <button type="button" className="btn primary big block" onClick={onAgain}>
+        {t("signedOut.again")}
+      </button>
+      <button type="button" className="btn big block" onClick={() => notify("signedOut.home.demo")}>
+        {t("signedOut.home")}
+      </button>
     </GateFrame>
   );
 }
@@ -102,29 +152,27 @@ function GateMessage({ name, action, onAction, children }: GateMessageProps) {
   const { t } = useSettings();
   usePageTitle(t(`${name}.title`));
   return (
-    <GateFrame title={t(`${name}.title`)}>
+    <GateFrame>
+      <h2>{t(`${name}.title`)}</h2>
       <p>{t(`${name}.body`)}</p>
       {children}
-      <button type="button" className="button" onClick={onAction}>
+      <button type="button" className="btn big block" onClick={onAction}>
         {t(action)}
       </button>
     </GateFrame>
   );
 }
 
-function GateFrame({ title, children }: { title: string; children: ReactNode }) {
+function GateFrame({ children }: { children: ReactNode }) {
   const { settings, update, t } = useSettings();
   return (
     <main className="gate">
-      <div className="brand">
-        <img src="/icon.svg" alt="" width="32" height="32" />
-        Retenia
-      </div>
-      <h1>{title}</h1>
+      <h1>Retenia</h1>
       {children}
-      <Choice
+      <Segmented
         name="language"
         legend={t("settings.language")}
+        hideLegend
         options={languages}
         label={(language) => languageNames[language]}
         value={settings.language}

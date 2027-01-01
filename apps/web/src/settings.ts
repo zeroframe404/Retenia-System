@@ -7,6 +7,8 @@ export interface Settings {
   language: Language;
   theme: (typeof themes)[number];
   textSize: (typeof textSizes)[number];
+  /** Muestra la racha, los Neurobits y la tienda. */
+  rewards: boolean;
 }
 
 const STORAGE_KEY = "retenia.settings";
@@ -36,6 +38,7 @@ export function parseSettings(raw: string | null, preferred: readonly string[]):
     language: pick(languages, saved.language, detectLanguage(preferred)),
     theme: pick(themes, saved.theme, "system"),
     textSize: pick(textSizes, saved.textSize, "normal"),
+    rewards: saved.rewards !== false,
   };
 }
 

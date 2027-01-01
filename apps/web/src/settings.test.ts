@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detectLanguage, parseSettings } from "./settings";
 
-const initial = { language: "es", theme: "system", textSize: "normal" };
+const initial = { language: "es", theme: "system", textSize: "normal", rewards: true };
 
 describe("detectLanguage", () => {
   it.each([
@@ -17,7 +17,7 @@ describe("detectLanguage", () => {
 
 describe("parseSettings", () => {
   it("respeta lo guardado aunque el navegador esté en otro idioma", () => {
-    const saved = { language: "en", theme: "dark", textSize: "large" };
+    const saved = { language: "en", theme: "dark", textSize: "large", rewards: false };
     expect(parseSettings(JSON.stringify(saved), ["es"])).toEqual(saved);
   });
 
