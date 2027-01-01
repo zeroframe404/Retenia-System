@@ -1,16 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import {
-  course,
-  materials,
-  nextExam,
-  quickNote,
-  reminders,
-  reviewsPerDay,
-  summary,
-  weather,
-  word,
-} from "../demo/data";
+import { useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Bar, Check, Segmented } from "../ui/controls";
 import { Icon, type IconName } from "../ui/icon";
@@ -52,6 +42,15 @@ function QuickSession() {
   const { t } = useSettings();
   const navigate = useNavigate();
   const [duration, setDuration] = useState<(typeof durations)[number]>("25");
+  const { course } = useData();
+  if (!course) {
+    return (
+      <>
+        <Heading title={t("quick.title")} />
+        <NoRoute />
+      </>
+    );
+  }
   return (
     <>
       <Heading title={t("quick.title")} />
@@ -98,36 +97,76 @@ function QuickSession() {
   );
 }
 
-function NextExam() {
+function NoRoute() {
   const { t } = useSettings();
   return (
     <>
-      <Heading title={t("nextExam.title")} />
-      <h3>{nextExam.name}</h3>
-      <p className="big-figure">{t("nextExam.days", { days: nextExam.daysLeft })}</p>
-      <p>{t("nextExam.today", { topic: nextExam.todayTopic })}</p>
-      <Link className="btn" to="/examenes">
-        {t("nextExam.plan")}
+      <p className="muted">{t("route.empty")}</p>
+      <Link className="btn" to="/rutas/nueva">
+        {t("route.new")}
       </Link>
+    </>
+  );
+}
+
+function NoExam() {
+  const { t } = useSettings();
+  return (
+    <>
+      <p>{t("exams.empty")}</p>
+      <Link className="btn" to="/examenes/nuevo">
+        {t("exams.new")}
+      </Link>
+    </>
+  );
+}
+
+function NextExam() {
+  const { t } = useSettings();
+  const { exam } = useData();
+  return (
+    <>
+      <Heading title={t("nextExam.title")} />
+      {exam ? (
+        <>
+          <h3>{exam.name}</h3>
+          <p className="big-figure">{t("nextExam.days", { days: exam.daysLeft })}</p>
+          <p>{t("nextExam.today", { topic: exam.todayTopic })}</p>
+          <Link className="btn" to="/examenes">
+            {t("nextExam.plan")}
+          </Link>
+        </>
+      ) : (
+        <NoExam />
+      )}
     </>
   );
 }
 
 function Weather() {
   const { t } = useSettings();
+  const { weather } = useData();
   const { place, city, shown } = loadConfig().weather;
   const has = (part: (typeof shown)[number]) => shown.includes(part);
   return (
     <>
       <Heading title={t("weather.title")} icon="cloud" to="/widgets/configurar?widget=weather" />
-      {has("temperature") && <p className="big-figure">{weather.temperature}°</p>}
-      {has("sky") && <p>{t("weather.partlyCloudy")}</p>}
-      {(has("max") || has("min")) && (
-        <p className="muted">{t("weather.rangeShort", { max: weather.max, min: weather.min })}</p>
+      {weather ? (
+        <>
+          {has("temperature") && <p className="big-figure">{weather.temperature}°</p>}
+          {has("sky") && <p>{t("weather.partlyCloudy")}</p>}
+          {(has("max") || has("min")) && (
+            <p className="muted">
+              {t("weather.rangeShort", { max: weather.max, min: weather.min })}
+            </p>
+          )}
+          {has("feels") && <p className="muted">{t("weather.feels", { temp: weather.feels })}</p>}
+          {has("extra") && <p className="muted">{t("weather.extra")}</p>}
+          <p className="muted">{(place === "choose" && city) || weather.city}</p>
+        </>
+      ) : (
+        <p className="muted">{t("weather.empty")}</p>
       )}
-      {has("feels") && <p className="muted">{t("weather.feels", { temp: weather.feels })}</p>}
-      {has("extra") && <p className="muted">{t("weather.extra")}</p>}
-      <p className="muted">{(place === "choose" && city) || weather.city}</p>
     </>
   );
 }
@@ -182,10 +221,12 @@ function Calendar() {
 function Reminders() {
   const { t } = useSettings();
   const notify = useNotice();
+  const { reminders } = useData();
   const [items, setItems] = useState(reminders);
   return (
     <>
       <Heading title={t("reminders.title")} />
+      {items.length === 0 && <p className="muted">{t("reminders.empty")}</p>}
       <ul className="checklist">
         {items.map((item) => (
           <li key={item.id} className={item.done ? "done" : undefined}>
@@ -200,7 +241,7 @@ function Reminders() {
           </li>
         ))}
       </ul>
-      <button type="button" className="btn plain" onClick={() => notify("reminders.demo")}>
+      <button type="button" className="btn plain" onClick={() => notify("notice.soon")}>
         {t("reminders.add")}
       </button>
     </>
@@ -210,11 +251,12 @@ function Reminders() {
 function QuickNote() {
   const { t } = useSettings();
   const notify = useNotice();
+  const { note } = useData();
   return (
     <>
       <Heading title={t("note.title")} />
-      <p>{quickNote}</p>
-      <button type="button" className="btn plain" onClick={() => notify("note.demo")}>
+      {note ? <p>{note}</p> : <p className="muted">{t("note.empty")}</p>}
+      <button type="button" className="btn plain" onClick={() => notify("notice.soon")}>
         {t("note.add")}
       </button>
     </>
@@ -224,6 +266,15 @@ function QuickNote() {
 function Music() {
   const { t } = useSettings();
   const [playing, setPlaying] = useState(false);
+  const { track } = useData();
+  if (!track) {
+    return (
+      <>
+        <Heading title={t("music.title")} />
+        <p className="muted">{t("music.empty")}</p>
+      </>
+    );
+  }
   return (
     <>
       <Heading title={t("music.title")} />
@@ -232,11 +283,11 @@ function Music() {
           <Icon name="music" />
         </span>
         <p>
-          <strong>{t("music.song")}</strong>
-          <span className="muted">{t("music.artist")}</span>
+          <strong>{track.title}</strong>
+          <span className="muted">{track.artist}</span>
         </p>
       </div>
-      <Bar value={0.35} label={t("music.progress")} />
+      <Bar value={track.progress} label={t("music.progress")} />
       <div className="player">
         <button type="button" className="icon-btn" aria-label={t("music.previous")}>
           <Icon name="previous" />
@@ -259,13 +310,14 @@ function Music() {
 
 function Streak() {
   const { t } = useSettings();
+  const { streakDays, daysThisWeek } = useData();
   return (
     <>
       <Heading title={t("streak.title")} icon="fire" />
-      <p className="big-figure">{t("streak.value", { days: summary.streakDays })}</p>
+      <p className="big-figure">{t("streak.value", { days: streakDays })}</p>
       <div className="dots" aria-hidden="true">
         {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-          <span key={day} className={day <= summary.daysThisWeek ? "on" : undefined} />
+          <span key={day} className={day <= daysThisWeek ? "on" : undefined} />
         ))}
       </div>
     </>
@@ -297,9 +349,11 @@ function Timer() {
 
 function Shortcuts() {
   const { t } = useSettings();
+  const { materials } = useData();
   return (
     <>
       <Heading title={t("shortcuts.title")} icon="folder" />
+      {materials.length === 0 && <p className="muted">{t("materials.empty")}</p>}
       <ul className="links">
         {materials.slice(0, 4).map((material) => (
           <li key={material.name}>
@@ -313,35 +367,55 @@ function Shortcuts() {
 
 function Word() {
   const { t } = useSettings();
+  const { word } = useData();
   return (
     <>
       <Heading title={t("word.title")} />
-      <p className="big-figure" lang="en">
-        {word.term}
-      </p>
-      <p className="muted">{word.meaning}</p>
+      {word ? (
+        <>
+          <p className="big-figure" lang="en">
+            {word.term}
+          </p>
+          <p className="muted">{word.meaning}</p>
+        </>
+      ) : (
+        <p className="muted">{t("word.empty")}</p>
+      )}
     </>
   );
 }
 
 function Countdown() {
   const { t } = useSettings();
+  const { exam } = useData();
   return (
     <>
       <Heading title={t("countdown.title")} />
-      <p className="big-figure">{t("countdown.value", { days: nextExam.daysLeft })}</p>
-      <p className="muted">{nextExam.name}</p>
+      {exam ? (
+        <>
+          <p className="big-figure">{t("countdown.value", { days: exam.daysLeft })}</p>
+          <p className="muted">{exam.name}</p>
+        </>
+      ) : (
+        <NoExam />
+      )}
     </>
   );
 }
 
 function StudyTime() {
   const { t } = useSettings();
+  const { reviewsPerDay, studiedMinutes } = useData();
   const max = Math.max(...reviewsPerDay);
   return (
     <>
       <Heading title={t("studyTime.title")} icon="progress" />
-      <p className="big-figure">{t("studyTime.value", { hours: 3, minutes: 40 })}</p>
+      <p className="big-figure">
+        {t("studyTime.value", {
+          hours: Math.floor(studiedMinutes / 60),
+          minutes: studiedMinutes % 60,
+        })}
+      </p>
       <div className="columns" role="img" aria-label={t("studyTime.chart")}>
         {reviewsPerDay
           .map((value, day) => ({ day, value }))
@@ -355,30 +429,40 @@ function StudyTime() {
 
 function Pending() {
   const { t } = useSettings();
+  const { pendingReviews } = useData();
   return (
     <>
       <Heading title={t("pending.title")} />
-      <p className="big-figure">{t("pending.value", { count: 8 })}</p>
-      <Link className="btn" to="/sesion">
-        {t("quick.start")}
-      </Link>
+      <p className="big-figure">{t("pending.value", { count: pendingReviews })}</p>
+      {pendingReviews > 0 && (
+        <Link className="btn" to="/sesion">
+          {t("quick.start")}
+        </Link>
+      )}
     </>
   );
 }
 
 function ContinueRoute() {
   const { t } = useSettings();
+  const { course } = useData();
   return (
     <>
       <Heading title={t("continueRoute.title")} icon="routes" />
-      <h3>{course.name}</h3>
-      <Bar
-        value={course.sectionsDone / course.sectionsTotal}
-        label={t("quick.mastered", { done: course.sectionsDone, total: course.sectionsTotal })}
-      />
-      <Link className="btn" to="/rutas">
-        {t("continueRoute.open")}
-      </Link>
+      {course ? (
+        <>
+          <h3>{course.name}</h3>
+          <Bar
+            value={course.sectionsDone / course.sectionsTotal}
+            label={t("quick.mastered", { done: course.sectionsDone, total: course.sectionsTotal })}
+          />
+          <Link className="btn" to="/rutas">
+            {t("continueRoute.open")}
+          </Link>
+        </>
+      ) : (
+        <NoRoute />
+      )}
     </>
   );
 }

@@ -4,23 +4,28 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./app";
-import { DemoProvider } from "./demo/demo-context";
+import { DataContext, emptyData, type Session, type StudyData } from "./data";
+import { widgetIds } from "./home/widgets";
 import { SessionContext } from "./session-context";
 import { SettingsProvider } from "./settings-context";
 import { ToastProvider } from "./ui/toast";
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function open(path = "/", signOut: (() => Promise<boolean>) | null = null) {
+function open(
+  path = "/",
+  signOut: (() => Promise<boolean>) | null = null,
+  data: Partial<StudyData> = {},
+) {
   return render(
     <SettingsProvider>
       <ToastProvider>
         <SessionContext value={{ user: { name: "Ana" }, signOut }}>
-          <DemoProvider>
+          <DataContext value={{ ...emptyData, ...data }}>
             <MemoryRouter initialEntries={[path]}>
               <App />
             </MemoryRouter>
-          </DemoProvider>
+          </DataContext>
         </SessionContext>
       </ToastProvider>
     </SettingsProvider>,
@@ -47,7 +52,7 @@ afterEach(() => {
 describe("Inicio y menú", () => {
   it("saluda y muestra los widgets iniciales de la computadora", () => {
     open();
-    expect(title()).toBe("Hola, Thomi");
+    expect(title()).toBe("Hola");
     for (const name of ["Sesión rápida", "Próximo examen", "Clima", "Música"]) {
       expect(screen.getByRole("article", { name })).toBeTruthy();
     }
@@ -63,7 +68,7 @@ describe("Inicio y menú", () => {
     open();
     const menu = screen.getByRole("navigation", { name: "Principal" });
     for (const [link, heading] of [
-      ["Rutas", "Cálculo I"],
+      ["Rutas", "Rutas"],
       ["Materiales", "Materiales"],
       ["Exámenes", "Exámenes"],
       ["Progreso", "Progreso"],
@@ -91,7 +96,7 @@ describe("Inicio y menú", () => {
       "Hola",
     );
     await click("button", "Enviar");
-    expect(screen.getByText(/todavía no puedo responder/)).toBeTruthy();
+    expect(screen.getByText(/Todavía no puedo responder/)).toBeTruthy();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -131,9 +136,75 @@ describe("Widgets", () => {
   });
 });
 
+const session: Session = {
+  topic: "Derivadas",
+  source: "Apuntes",
+  questions: [
+    {
+      text: "¿Cuál es la derivada de x³?",
+      options: ["x²", "3x²"],
+      answer: 1,
+      hint: "Fijate qué pasa con el exponente.",
+      explanation: "El exponente baja multiplicando.",
+    },
+    {
+      text: "¿Y la de una constante?",
+      options: ["0", "1"],
+      answer: 0,
+      hint: "Una constante no cambia.",
+      explanation: "No hay cambio que medir.",
+    },
+  ],
+  result: { exercises: 12, withoutHelp: 9, reviewsOnTime: 12, errorsFixed: 1, errors: 3 },
+  changes: [{ concept: "Derivadas", before: "inProgress", now: "mastered", days: 3 }],
+};
+
+describe("Sin datos todavía", () => {
+  it("no inventa nada en el encabezado ni en los widgets", () => {
+    localStorage.setItem("retenia.widgets", JSON.stringify({ desktop: widgetIds }));
+    open();
+    expect(screen.getByRole("link", { name: "0 Neurobits" })).toBeTruthy();
+    expect(screen.getByTitle("Racha: 0 días")).toBeTruthy();
+    for (const [name, text] of [
+      ["Sesión rápida", "Todavía no hay ninguna ruta."],
+      ["Próximo examen", "Todavía no hay ningún examen."],
+      ["Clima", "Todavía no hay datos del clima."],
+      ["Recordatorios y tareas", "No hay recordatorios."],
+      ["Música", "No hay música."],
+      ["Palabra del día en inglés", "Todavía no hay palabra del día."],
+    ] as const) {
+      expect(within(screen.getByRole("article", { name })).getByText(text)).toBeTruthy();
+    }
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
+  });
+
+  it.each([
+    ["/rutas", "Todavía no hay ninguna ruta."],
+    ["/materiales", "Todavía no hay materiales."],
+    ["/examenes", "Todavía no hay ningún examen."],
+    ["/progreso", "Todavía no hay conceptos."],
+    ["/progreso?vista=mapa", "Todavía no hay conceptos."],
+    ["/progreso?vista=errores", "No hay errores para repasar."],
+    ["/tienda", "Todavía no ganaste ni gastaste Neurobits."],
+    ["/notificaciones", "No hay notificaciones."],
+    ["/sesion", "Todavía no hay nada para practicar."],
+    ["/sesion/fin", "Todavía no hay nada para practicar."],
+  ])("%s dice que todavía está vacía", (path, text) => {
+    open(path);
+    expect(screen.getByText(text)).toBeTruthy();
+  });
+
+  it("empieza un examen en blanco", () => {
+    open("/examenes/nuevo");
+    const name = screen.getByRole("textbox", { name: "Nombre" }) as HTMLInputElement;
+    expect(name.value).toBe("");
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+  });
+});
+
 describe("Sesión de estudio", () => {
   it("deja reintentar tras un error y termina con el resumen", async () => {
-    open("/sesion");
+    open("/sesion", null, { session });
     await click("button", "x²");
     expect(screen.getByText(/Fijate qué pasa con el exponente/)).toBeTruthy();
     await click("button", "Probar de nuevo");
@@ -147,13 +218,16 @@ describe("Sesión de estudio", () => {
 });
 
 describe("Tienda", () => {
-  it("compra el protector una vez y descuenta los Neurobits", async () => {
-    open("/tienda");
+  it("avisa cuánto falta para el protector", async () => {
+    open("/tienda", null, { neurobits: 40 });
     await click("button", "Comprar por 100");
-    expect(screen.getByRole("link", { name: "140 Neurobits" })).toBeTruthy();
+    expect(screen.getByText("Te faltan 60 Neurobits para el protector.")).toBeTruthy();
+  });
+
+  it("no deja pasar el máximo de protectores", async () => {
+    open("/tienda", null, { neurobits: 500, protectors: 2 });
     await click("button", "Comprar por 100");
     expect(screen.getByText("Ya tienes el máximo de protectores.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "140 Neurobits" })).toBeTruthy();
   });
 });
 

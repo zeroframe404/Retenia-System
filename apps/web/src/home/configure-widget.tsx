@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { weather } from "../demo/data";
+import { useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Check, Segmented } from "../ui/controls";
 import { Icon } from "../ui/icon";
@@ -65,6 +65,7 @@ function WeatherOptions({
 }) {
   const { t } = useSettings();
   const notify = useNotice();
+  const { weather } = useData();
   return (
     <>
       <Segmented
@@ -85,31 +86,33 @@ function WeatherOptions({
           />
         </label>
       )}
-      <div className="card banner">
-        <p>{t("config.detected", { city: weather.city })}</p>
-        <div className="actions">
-          <button
-            type="button"
-            className="btn solid"
-            onClick={() => {
-              change({ place: "choose", city: weather.city });
-              notify("config.keep.done");
-            }}
-          >
-            {t("config.keep")}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              change({ place: "auto" });
-              notify("config.follow.done");
-            }}
-          >
-            {t("config.follow")}
-          </button>
+      {weather && (
+        <div className="card banner">
+          <p>{t("config.detected", { city: weather.city })}</p>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn solid"
+              onClick={() => {
+                change({ place: "choose", city: weather.city });
+                notify("config.keep.done");
+              }}
+            >
+              {t("config.keep")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                change({ place: "auto" });
+                notify("config.follow.done");
+              }}
+            >
+              {t("config.follow")}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
       <fieldset className="group">
         <legend>{t("config.shown")}</legend>
         {weatherParts.map((part) => (

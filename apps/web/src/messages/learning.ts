@@ -1,8 +1,6 @@
 export const es = {
   "route.all": "Ver rutas",
-  "route.all.demo": "Demo: acá vas a ver todas tus rutas.",
   "route.edit": "Editar ruta",
-  "route.edit.demo": "Demo: acá vas a poder editar la ruta.",
   "route.new": "Nueva ruta",
   "route.mastered": "{done} de {total} secciones dominadas",
   "route.legend": "Estados de las lecciones",
@@ -32,14 +30,11 @@ export const es = {
   "newRoute.web.detail": "La IA busca información para completar tus fuentes.",
   "newRoute.cancel": "Cancelar",
   "newRoute.create": "Crear ruta",
-  "newRoute.demo": "Demo: todavía no se puede crear la ruta.",
   "materials.title": "Materiales",
   "materials.fromUrl": "Subir por URL",
-  "materials.fromUrl.demo": "Demo: acá vas a pegar un enlace.",
   "materials.fromFolder": "Subir archivos desde carpeta",
   "materials.new": "Nuevo archivo",
   "materials.add": "+ Agregar",
-  "materials.files.demo": "Demo: acá vas a elegir los archivos.",
   "materials.path": "Ubicación",
   "materials.search": "Buscar en esta carpeta",
   "materials.type": "Tipo de archivo",
@@ -66,13 +61,14 @@ export const es = {
   "materials.drop": "Arrastrar archivos aquí",
   "materials.formats":
     "PDF, Word, texto, Markdown, PowerPoint, Excel, audio, video, YouTube y otros formatos compatibles",
+  "route.empty": "Todavía no hay ninguna ruta.",
+  "materials.empty": "Todavía no hay materiales.",
+  "newRoute.unavailable": "Todavía no se puede crear la ruta.",
 };
 
 export const en: Record<keyof typeof es, string> = {
   "route.all": "See paths",
-  "route.all.demo": "Demo: you’ll see all your paths here.",
   "route.edit": "Edit path",
-  "route.edit.demo": "Demo: you’ll edit the path here.",
   "route.new": "New path",
   "route.mastered": "{done} of {total} sections mastered",
   "route.legend": "Lesson states",
@@ -102,14 +98,11 @@ export const en: Record<keyof typeof es, string> = {
   "newRoute.web.detail": "The AI looks for information to complete your sources.",
   "newRoute.cancel": "Cancel",
   "newRoute.create": "Create path",
-  "newRoute.demo": "Demo: paths can’t be created yet.",
   "materials.title": "Materials",
   "materials.fromUrl": "Upload from URL",
-  "materials.fromUrl.demo": "Demo: you’ll paste a link here.",
   "materials.fromFolder": "Upload files from a folder",
   "materials.new": "New file",
   "materials.add": "+ Add",
-  "materials.files.demo": "Demo: you’ll choose the files here.",
   "materials.path": "Location",
   "materials.search": "Search in this folder",
   "materials.type": "File type",
@@ -136,4 +129,7 @@ export const en: Record<keyof typeof es, string> = {
   "materials.drop": "Drag files here",
   "materials.formats":
     "PDF, Word, text, Markdown, PowerPoint, Excel, audio, video, YouTube and other supported formats",
+  "route.empty": "No paths yet.",
+  "materials.empty": "No material yet.",
+  "newRoute.unavailable": "Paths can’t be created yet.",
 };

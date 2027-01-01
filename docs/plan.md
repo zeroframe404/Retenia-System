@@ -192,10 +192,10 @@ Estado: 0.1 a 0.5 hechas; sigue la fase 1. La 0.6 está en pausa.
 
 ### Interfaz del diseño final
 
-Estado: construida con datos de ejemplo, pendiente de que Thomi la revise. No forma parte de las nueve fases: se hace antes para ver y corregir el diseño en la app. Detalle en [la especificación](superpowers/specs/2026-12-30-interfaz-design.md).
+Estado: construida sin datos de ejemplo (las pantallas arrancan vacías), pendiente de que Thomi la revise. No forma parte de las nueve fases: se hace antes para ver y corregir el diseño en la app. Detalle en [la especificación](superpowers/specs/2026-12-30-interfaz-design.md).
 
 - Todas las pantallas de «UI Escritorio» y «UI Móvil» del [Figma](https://www.figma.com/design/bAApyFx9bdvvVwf1YKEjJd), navegables en PC y celular.
-- Cada fase reemplaza los datos de ejemplo de sus pantallas (`apps/web/src/demo`) por datos reales.
+- Las pantallas leen sus datos de `apps/web/src/data.ts`, que arranca vacío. Cada fase llena su parte con datos reales.
 - Google e Innovarh avisan que todavía no están disponibles. Falta saber cómo funciona el acceso con Innovarh.
 - Provisional: la regla de Neurobits (`packages/core/src/neurobits.ts`).
 

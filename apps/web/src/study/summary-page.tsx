@@ -1,6 +1,6 @@
 import { sessionNeurobits } from "@retenia/core";
-import { Link } from "react-router";
-import { session, summary } from "../demo/data";
+import { Link, Navigate } from "react-router";
+import { useData } from "../data";
 import { useSettings } from "../settings-context";
 import { useNotice } from "../ui/toast";
 import { usePageTitle } from "../use-page-title";
@@ -9,6 +9,8 @@ export function SummaryPage() {
   const { settings, t } = useSettings();
   const notify = useNotice();
   usePageTitle(t("summary.title"));
+  const { session, daysThisWeek, weeklyGoal } = useData();
+  if (!session) return <Navigate to="/sesion" replace />;
   const { exercises, withoutHelp, errors } = session.result;
 
   return (
@@ -31,7 +33,7 @@ export function SummaryPage() {
             </div>
             <div>
               <dt>{t("summary.days.label")}</dt>
-              <dd>{t("summary.days", { done: summary.daysThisWeek, goal: summary.weeklyGoal })}</dd>
+              <dd>{t("summary.days", { done: daysThisWeek, goal: weeklyGoal })}</dd>
             </div>
           </>
         )}

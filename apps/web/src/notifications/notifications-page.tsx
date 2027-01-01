@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { nextExam } from "../demo/data";
+import { useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
 import { Icon } from "../ui/icon";
@@ -11,16 +11,7 @@ export function NotificationsPage() {
   const notify = useNotice();
   const navigate = useNavigate();
   const [unread, setUnread] = useState(true);
-  const items = [
-    { to: "/sesion", text: t("notifications.reviews", { count: 8 }) },
-    {
-      to: "/examenes",
-      text: t("notifications.exam", { name: nextExam.name, days: nextExam.daysLeft }),
-    },
-    { to: "/", text: t("notifications.task", { name: "Entregar la guía 2" }) },
-    { to: "/rutas", text: t("notifications.unlocked", { name: "Regla de la cadena" }) },
-    { to: "/sesion", text: t("notifications.streak") },
-  ];
+  const { notifications } = useData();
 
   return (
     <Page
@@ -33,9 +24,10 @@ export function NotificationsPage() {
         </Link>
       }
     >
+      {notifications.length === 0 && <p>{t("notifications.empty")}</p>}
       <ul className="rows">
-        {items.map((item) => (
-          <li className={unread ? "card unread" : "card"} key={item.text}>
+        {notifications.map((item) => (
+          <li className={unread ? "card unread" : "card"} key={item.id}>
             <Link to={item.to}>
               {item.text}
               {unread && <span className="visually-hidden">. {t("notifications.unread")}</span>}
@@ -44,16 +36,18 @@ export function NotificationsPage() {
         ))}
       </ul>
       <div className="actions">
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            setUnread(false);
-            notify("notifications.marked");
-          }}
-        >
-          {t("notifications.markRead")}
-        </button>
+        {notifications.length > 0 && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setUnread(false);
+              notify("notifications.marked");
+            }}
+          >
+            {t("notifications.markRead")}
+          </button>
+        )}
         <button type="button" className="btn plain" onClick={() => navigate(-1)}>
           {t("header.back")}
         </button>

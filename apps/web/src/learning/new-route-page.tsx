@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { course, routeMaterials } from "../demo/data";
+import { Link } from "react-router";
+import { useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
 import { Check } from "../ui/controls";
@@ -12,15 +12,14 @@ const origins = ["library", "upload"] as const;
 export function NewRoutePage() {
   const { t } = useSettings();
   const notify = useNotice();
-  const navigate = useNavigate();
+  const { routeMaterials } = useData();
   const [chosen, setChosen] = useState(routeMaterials);
   const [own, setOwn] = useState(true);
   const [web, setWeb] = useState(false);
 
   const create = (event: FormEvent) => {
     event.preventDefault();
-    notify("newRoute.demo");
-    navigate("/rutas");
+    notify("newRoute.unavailable");
   };
 
   return (
@@ -28,7 +27,7 @@ export function NewRoutePage() {
       <form className="stack" onSubmit={create}>
         <label className="field">
           {t("newRoute.name")}
-          <input className="input" defaultValue={course.name} required />
+          <input className="input" required />
         </label>
 
         <section className="stack">
@@ -37,7 +36,7 @@ export function NewRoutePage() {
             <Link className="btn" to="/materiales">
               {t("newRoute.choose")}
             </Link>
-            <button type="button" className="btn" onClick={() => notify("materials.files.demo")}>
+            <button type="button" className="btn" onClick={() => notify("notice.soon")}>
               <Icon name="upload" />
               {t("newRoute.upload")}
             </button>

@@ -10,7 +10,6 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./app";
-import { DemoProvider } from "./demo/demo-context";
 import { SessionGate } from "./session-gate";
 import { SettingsProvider } from "./settings-context";
 import { ToastProvider } from "./ui/toast";
@@ -24,9 +23,7 @@ createRoot(root).render(
       <ToastProvider>
         <BrowserRouter>
           <SessionGate>
-            <DemoProvider>
-              <App />
-            </DemoProvider>
+            <App />
           </SessionGate>
         </BrowserRouter>
       </ToastProvider>

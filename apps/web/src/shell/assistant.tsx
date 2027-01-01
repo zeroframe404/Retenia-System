@@ -1,11 +1,9 @@
 import { type FormEvent, useCallback, useRef, useState } from "react";
-import { Link } from "react-router";
-import { assistantExample } from "../demo/data";
 import { useSettings } from "../settings-context";
 import { Icon } from "../ui/icon";
 import { useDismiss } from "../ui/use-dismiss";
 
-/** Botón «IA» y su globo de chat. La conversación es de ejemplo. */
+/** Botón «IA» y su globo de chat. Todavía no responde. */
 export function Assistant() {
   const { t } = useSettings();
   const [open, setOpen] = useState(false);
@@ -52,17 +50,12 @@ export function Assistant() {
                 {text}
               </button>
             ))}
-            <p className="bubble mine">{assistantExample.request}</p>
-            <p className="bubble">{assistantExample.answer}</p>
-            <Link className="suggestion" to="/examenes" onClick={close}>
-              {assistantExample.link}
-            </Link>
             {sent.map((text, index) => (
               // Los mensajes solo se agregan al final, así que la posición sirve de clave.
               // biome-ignore lint/suspicious/noArrayIndexKey: lista de solo agregar
               <div className="exchange" key={index}>
                 <p className="bubble mine">{text}</p>
-                <p className="bubble">{t("assistant.demoReply")}</p>
+                <p className="bubble">{t("assistant.reply")}</p>
               </div>
             ))}
           </div>

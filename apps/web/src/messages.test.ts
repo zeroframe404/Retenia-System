@@ -12,13 +12,7 @@ describe("messages", () => {
 
   it("no deja textos sin traducir", () => {
     // Palabras que se escriben igual en los dos idiomas.
-    const same = [
-      "header.neurobits",
-      "notifications.task",
-      "config.digital",
-      "shop.price",
-      "settings.textSize.normal",
-    ];
+    const same = ["header.neurobits", "config.digital", "shop.price", "settings.textSize.normal"];
     const copied = Object.entries(messages.es)
       .filter(([key, text]) => messages.en[key as keyof typeof messages.en] === text)
       .map(([key]) => key);

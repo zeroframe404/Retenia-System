@@ -45,7 +45,6 @@ export const es = {
   "newExam.note": "Con estos datos Retenia arma tu plan de estudio.",
   "newExam.cancel": "Cancelar",
   "newExam.create": "Crear examen",
-  "newExam.demo": "Demo: todavía no se guarda el examen.",
   "dayTime.title": "Tiempo por día",
   "dayTime.note": "Toca un día para activarlo y elige cuánto estudiar.",
   "dayTime.off": "No se estudia",
@@ -66,6 +65,10 @@ export const es = {
   "day.fri.short": "Vi",
   "day.sat.short": "Sa",
   "day.sun.short": "Do",
+  "exams.empty": "Todavía no hay ningún examen.",
+  "newExam.noCourse": "Todavía no hay rutas",
+  "newExam.noTopics": "Los temas salen de la ruta de la materia.",
+  "newExam.unavailable": "Todavía no se puede guardar el examen.",
 };
 
 export const en: Record<keyof typeof es, string> = {
@@ -115,7 +118,6 @@ export const en: Record<keyof typeof es, string> = {
   "newExam.note": "Retenia builds your study plan from this.",
   "newExam.cancel": "Cancel",
   "newExam.create": "Create exam",
-  "newExam.demo": "Demo: the exam isn’t saved yet.",
   "dayTime.title": "Time per day",
   "dayTime.note": "Tap a day to turn it on and choose how long to study.",
   "dayTime.off": "No study",
@@ -136,4 +138,8 @@ export const en: Record<keyof typeof es, string> = {
   "day.fri.short": "Fr",
   "day.sat.short": "Sat",
   "day.sun.short": "Sun",
+  "exams.empty": "No exams yet.",
+  "newExam.noCourse": "No paths yet",
+  "newExam.noTopics": "Topics come from the subject’s path.",
+  "newExam.unavailable": "Exams can’t be saved yet.",
 };

@@ -1,24 +1,46 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { session } from "../demo/data";
+import { type Session, useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Bar } from "../ui/controls";
 import { Icon } from "../ui/icon";
 import { usePageTitle } from "../use-page-title";
 
-/** Una pregunta por vez. Las preguntas son las dos de ejemplo del diseño. */
 export function SessionPage() {
+  const { t } = useSettings();
+  const { session } = useData();
+  usePageTitle(t("study.title"));
+
+  if (!session || session.questions.length === 0) {
+    return (
+      <main className="full narrow center">
+        <h1>{t("study.title")}</h1>
+        <p>{t("study.empty")}</p>
+        <div className="actions centered">
+          <Link className="btn primary" to="/">
+            {t("summary.home")}
+          </Link>
+        </div>
+      </main>
+    );
+  }
+  return <Questions session={session} />;
+}
+
+/** Una pregunta por vez. */
+function Questions({ session }: { session: Session }) {
   const { t } = useSettings();
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
-  usePageTitle(t("study.title"));
 
-  const question = session.questions[index] ?? session.questions[0];
-  const current = session.startAt + index;
+  const question = session.questions[index];
+  if (!question) return null;
+  const total = session.questions.length;
+  const current = index + 1;
   const right = chosen === question.answer;
-  const last = index === session.questions.length - 1;
-  const progress = t("study.progress", { current, total: session.total });
+  const last = current === total;
+  const progress = t("study.progress", { current, total });
 
   const next = () => {
     if (last) return navigate("/sesion/fin");
@@ -33,7 +55,7 @@ export function SessionPage() {
           <Icon name="close" />
           {t("study.exit")}
         </Link>
-        <Bar value={current / session.total} label={progress} />
+        <Bar value={current / total} label={progress} />
         <span>{progress}</span>
       </header>
 

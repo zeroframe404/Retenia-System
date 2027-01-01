@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router";
-import { course, type Lesson, type LessonStatus, modules } from "../demo/data";
+import { type Lesson, type LessonStatus, useData } from "../data";
 import { useSettings } from "../settings-context";
 import { Page } from "../shell/page";
 import { Bar } from "../ui/controls";
@@ -16,6 +16,21 @@ const statuses = ["mastered", "current", "locked"] as const;
 export function RoutePage() {
   const { t } = useSettings();
   const notify = useNotice();
+  const { course } = useData();
+  if (!course) {
+    return (
+      <Page
+        title={t("nav.routes")}
+        actions={
+          <Link className="btn solid" to="/rutas/nueva">
+            {t("route.new")}
+          </Link>
+        }
+      >
+        <p>{t("route.empty")}</p>
+      </Page>
+    );
+  }
   const mastered = t("route.mastered", {
     done: course.sectionsDone,
     total: course.sectionsTotal,
@@ -26,10 +41,10 @@ export function RoutePage() {
       title={course.name}
       actions={
         <>
-          <button type="button" className="btn" onClick={() => notify("route.all.demo")}>
+          <button type="button" className="btn" onClick={() => notify("notice.soon")}>
             {t("route.all")}
           </button>
-          <button type="button" className="btn" onClick={() => notify("route.edit.demo")}>
+          <button type="button" className="btn" onClick={() => notify("notice.soon")}>
             {t("route.edit")}
           </button>
           <Link className="btn solid" to="/rutas/nueva">
@@ -50,7 +65,7 @@ export function RoutePage() {
         </ul>
       </div>
 
-      {modules.map((module, moduleIndex) => (
+      {course.modules.map((module, moduleIndex) => (
         <section className="module" key={module.title}>
           <header className={`module-bar ${module.status}`}>
             <h2>{t("route.module", { number: moduleIndex + 1, title: module.title })}</h2>
