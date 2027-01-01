@@ -56,29 +56,6 @@
   overflow-wrap: anywhere;
 }
 
-.widget-exam {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--on-blue);
-}
-
-.widget-exam .widget-heading h2 {
-  color: var(--on-blue);
-}
-
-.widget-exam .btn {
-  border-color: var(--surface);
-}
-
-.widget-exam :focus-visible {
-  outline-color: var(--on-blue);
-}
-
-.widget-note {
-  border-color: var(--orange-soft);
-  background: var(--orange-soft);
-}
-
 .quick-actions {
   display: flex;
   flex-wrap: wrap;

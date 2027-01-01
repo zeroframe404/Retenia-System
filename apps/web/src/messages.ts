@@ -3,6 +3,7 @@ import * as home from "./messages/home";
 import * as learning from "./messages/learning";
 import * as progress from "./messages/progress";
 import * as rewards from "./messages/rewards";
+import * as score from "./messages/score";
 import * as settings from "./messages/settings";
 import * as shell from "./messages/shell";
 import * as study from "./messages/study";
@@ -18,6 +19,7 @@ const es = {
   ...exams.es,
   ...progress.es,
   ...rewards.es,
+  ...score.es,
   ...settings.es,
 };
 
@@ -32,6 +34,7 @@ const en: Record<MessageKey, string> = {
   ...exams.en,
   ...progress.en,
   ...rewards.en,
+  ...score.en,
   ...settings.en,
 };
 

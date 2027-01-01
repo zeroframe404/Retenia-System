@@ -1,9 +1,10 @@
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useData } from "../data";
+import { Scoreboard } from "../score/scoreboard";
 import { useSession } from "../session-context";
 import { useSettings } from "../settings-context";
-import { Icon } from "../ui/icon";
+import { Icon, type IconName } from "../ui/icon";
 import { useNotice } from "../ui/toast";
 import { useDismiss } from "../ui/use-dismiss";
 import { usePageTitle } from "../use-page-title";
@@ -25,18 +26,39 @@ interface PageProps {
   children: ReactNode;
 }
 
+/** Cada sección tiene su color y su icono, según la primera parte de la ruta. */
+const sectionIcons: Record<string, IconName> = {
+  rutas: "routes",
+  materiales: "folder",
+  examenes: "exams",
+  progreso: "progress",
+  tienda: "shop",
+  ajustes: "settings",
+  notificaciones: "bell",
+};
+
 /** Encabezado y contenido de las pantallas que van dentro del menú. */
 export function Page(props: PageProps) {
   const { t } = useSettings();
   usePageTitle(props.title);
+  const section = useLocation().pathname.split("/")[1] || "inicio";
+  const sectionIcon = sectionIcons[section];
   return (
-    <section className={props.className ? `page ${props.className}` : "page"}>
+    <section
+      className={props.className ? `page ${props.className}` : "page"}
+      data-section={section}
+    >
       <header className="page-header">
         <div className="page-title">
           {props.back && (
             <Link className="icon-btn back" to={props.back} aria-label={t("header.back")}>
               <Icon name="back" />
             </Link>
+          )}
+          {sectionIcon && (
+            <span className="section-icon">
+              <Icon name={sectionIcon} />
+            </span>
           )}
           <h1>{props.heading ?? props.title}</h1>
           {props.beside}
@@ -58,7 +80,11 @@ export function Page(props: PageProps) {
           )}
         </div>
       </header>
-      {props.children}
+      {/* El marcador y el contenido comparten una sola hoja, sin recuadros adentro. */}
+      <div className="sheet">
+        <Scoreboard variant={section === "inicio" ? "hero" : "strip"} />
+        {props.children}
+      </div>
     </section>
   );
 }

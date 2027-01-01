@@ -1,0 +1,303 @@
+/* El marcador: semáforo, planta y carrera. Va siempre sobre fondo oscuro, como un
+   tablero, para que las luces se vean prendidas. */
+
+.score {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--board);
+  color: #fff;
+}
+
+.score :focus-visible {
+  outline-color: #fff;
+}
+
+.score h2,
+.score h3,
+.score p {
+  text-align: left;
+}
+
+.score-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 1.5rem;
+}
+
+.score-hero h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+}
+
+.score-hero h3 {
+  font-size: 1rem;
+}
+
+.score-light,
+.score-evolution {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.score-light > div,
+.score-evolution > div {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.score-evolution > div {
+  flex: 1;
+}
+
+.score p {
+  color: #d5dcf7;
+  font-size: 0.875rem;
+}
+
+.semaphore {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border-radius: 99px;
+  background: #060b21;
+}
+
+.lamp {
+  --glow: var(--go);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--glow) 22%, #060b21);
+}
+
+.score-hero .lamp {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.lamp.red {
+  --glow: var(--stop);
+}
+
+.lamp.yellow {
+  --glow: var(--wait);
+}
+
+.lamp.on {
+  background: var(--glow);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--glow) 45%, transparent),
+    0 0 1.1rem var(--glow);
+}
+
+.plant {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+
+.score-hero .plant {
+  width: 7rem;
+  height: 7rem;
+}
+
+.plant-sky {
+  fill: #cfe6ff;
+}
+
+.plant-soil {
+  fill: #8a5a33;
+}
+
+.plant-seed {
+  fill: var(--wait);
+  stroke: #8a5a00;
+  stroke-width: 2;
+}
+
+.plant-stem {
+  fill: none;
+  stroke: #14804a;
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.plant-leaf {
+  fill: #23b26a;
+}
+
+.plant-trunk {
+  fill: #6b4022;
+}
+
+.plant-fruit {
+  fill: var(--orange);
+}
+
+.score .bar {
+  height: 0.6rem;
+  background: rgb(255 255 255 / 16%);
+}
+
+.score-evolution .bar > span {
+  background: var(--go);
+}
+
+.score-race {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.score-hero .score-race {
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 16%);
+}
+
+/* La pista: el relleno es esta semana y la bandera, lo que hiciste la anterior. */
+.track-line {
+  position: relative;
+  height: 1rem;
+  margin: 1.4rem 0.75rem 0.2rem;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 16%);
+}
+
+.track-done {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--wait), var(--orange));
+}
+
+.track-runner {
+  position: absolute;
+  top: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--orange);
+  translate: -50% -50%;
+}
+
+.track-flag {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 2.2rem;
+  background: #fff;
+}
+
+.track-flag::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 2px;
+  width: 1rem;
+  height: 0.75rem;
+  background: conic-gradient(#fff 25%, #060b21 0 50%, #fff 0 75%, #060b21 0) 0 0 / 0.5rem 0.5rem;
+}
+
+.track-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.track-names .you {
+  color: #ffb070;
+  font-weight: 600;
+}
+
+.score p.race-message {
+  color: #fff;
+  font-weight: 600;
+}
+
+.score-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pips span {
+  width: 1.6rem;
+  height: 0.7rem;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 16%);
+}
+
+.pips .on {
+  background: var(--go);
+}
+
+.score-cta {
+  grid-column: 1 / -1;
+}
+
+.score-cta .btn {
+  min-height: 3rem;
+  padding-inline: 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Franja de las demás pantallas: una sola línea. */
+.score-strip {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
+}
+
+.score-strip h2 {
+  font-size: 1rem;
+}
+
+.score-strip h3 {
+  font-size: 0.8125rem;
+}
+
+.score-strip .semaphore {
+  flex-direction: row;
+}
+
+.score-strip p {
+  font-size: 0.75rem;
+}
+
+.score-strip .score-race {
+  grid-column: auto;
+  gap: 0.15rem;
+}
+
+@media (max-width: 45rem) {
+  .score-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .score-hero .plant {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .score-cta .btn {
+    width: 100%;
+  }
+}
