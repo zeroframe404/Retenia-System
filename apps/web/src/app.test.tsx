@@ -52,7 +52,7 @@ afterEach(() => {
 describe("Inicio y menú", () => {
   it("saluda y muestra los widgets iniciales de la computadora", () => {
     open();
-    expect(title()).toBe("Hola");
+    expect(title()).toBe("Hola, ¿arrancamos?");
     for (const name of ["Sesión rápida", "Próximo examen", "Clima", "Música"]) {
       expect(screen.getByRole("article", { name })).toBeTruthy();
     }
@@ -61,7 +61,7 @@ describe("Inicio y menú", () => {
 
   it("saluda con el nombre de la cuenta si hubo que entrar", () => {
     open("/", async () => true);
-    expect(title()).toBe("Hola, Ana");
+    expect(title()).toBe("Hola, Ana. ¿Arrancamos?");
   });
 
   it("lleva a cada pantalla desde el menú", async () => {
@@ -96,7 +96,7 @@ describe("Inicio y menú", () => {
       "Hola",
     );
     await click("button", "Enviar");
-    expect(screen.getByText(/Todavía no puedo responder/)).toBeTruthy();
+    expect(screen.getByText(/por ahora no puedo responder/)).toBeTruthy();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -166,10 +166,10 @@ describe("Sin datos todavía", () => {
     expect(screen.getByRole("link", { name: "0 Neurobits" })).toBeTruthy();
     expect(screen.getByTitle("Racha: 0 días")).toBeTruthy();
     for (const [name, text] of [
-      ["Sesión rápida", "Todavía no hay ninguna ruta."],
-      ["Próximo examen", "Todavía no hay ningún examen."],
+      ["Sesión rápida", "Elegí un tema y armá tu primera ruta."],
+      ["Próximo examen", "¿Tenés un examen en vista? Cargalo y Retenia te arma el plan."],
       ["Clima", "Todavía no hay datos del clima."],
-      ["Recordatorios y tareas", "No hay recordatorios."],
+      ["Recordatorios y tareas", "Anotá acá lo que no querés olvidar."],
       ["Música", "No hay música."],
       ["Palabra del día en inglés", "Todavía no hay palabra del día."],
     ] as const) {
@@ -179,16 +179,19 @@ describe("Sin datos todavía", () => {
   });
 
   it.each([
-    ["/rutas", "Todavía no hay ninguna ruta."],
-    ["/materiales", "Todavía no hay materiales."],
-    ["/examenes", "Todavía no hay ningún examen."],
-    ["/progreso", "Todavía no hay conceptos."],
-    ["/progreso?vista=mapa", "Todavía no hay conceptos."],
-    ["/progreso?vista=errores", "No hay errores para repasar."],
-    ["/tienda", "Todavía no ganaste ni gastaste Neurobits."],
-    ["/notificaciones", "No hay notificaciones."],
-    ["/sesion", "Todavía no hay nada para practicar."],
-    ["/sesion/fin", "Todavía no hay nada para practicar."],
+    ["/rutas", "Elegí un tema y armá tu primera ruta."],
+    ["/materiales", "Subí tu primer material: un PDF, un video, lo que ya usás."],
+    ["/examenes", "¿Tenés un examen en vista? Cargalo y Retenia te arma el plan."],
+    ["/progreso", "Acá vas a ver crecer cada concepto que aprendas."],
+    ["/progreso?vista=mapa", "Acá vas a ver crecer cada concepto que aprendas."],
+    [
+      "/progreso?vista=errores",
+      "Por ahora no hay errores para repasar. Si aparece alguno, lo practicás desde acá.",
+    ],
+    ["/tienda", "Ganás Neurobits al repasar a tiempo y al corregir errores."],
+    ["/notificaciones", "Todo tranquilo por acá, no hay avisos nuevos."],
+    ["/sesion", "Tu primera práctica empieza con una ruta. Creala desde Rutas."],
+    ["/sesion/fin", "Tu primera práctica empieza con una ruta. Creala desde Rutas."],
   ])("%s dice que todavía está vacía", (path, text) => {
     open(path);
     expect(screen.getByText(text)).toBeTruthy();
@@ -211,8 +214,8 @@ describe("Sesión de estudio", () => {
     await click("button", /^3x²/);
     await click("button", "Continuar");
     await click("button", /^0/);
-    await click("button", "Terminar sesión");
-    expect(title()).toBe("Sesión terminada");
+    await click("button", "Ver cómo me fue");
+    expect(title()).toBe("¡Sesión completa!");
     expect(screen.getByText("+14")).toBeTruthy();
   });
 });
@@ -221,13 +224,13 @@ describe("Tienda", () => {
   it("avisa cuánto falta para el protector", async () => {
     open("/tienda", null, { neurobits: 40 });
     await click("button", "Comprar por 100");
-    expect(screen.getByText("Te faltan 60 Neurobits para el protector.")).toBeTruthy();
+    expect(screen.getByText("Con 60 Neurobits más, el protector es tuyo.")).toBeTruthy();
   });
 
   it("no deja pasar el máximo de protectores", async () => {
     open("/tienda", null, { neurobits: 500, protectors: 2 });
     await click("button", "Comprar por 100");
-    expect(screen.getByText("Ya tienes el máximo de protectores.")).toBeTruthy();
+    expect(screen.getByText(/tenés el máximo de protectores/)).toBeTruthy();
   });
 });
 
@@ -290,9 +293,9 @@ describe("Marcador", () => {
 
   it("invita a empezar cuando todavía no hay actividad", () => {
     open();
-    expect(within(board()).getByRole("heading", { name: "Listo para arrancar" })).toBeTruthy();
+    expect(within(board()).getByRole("heading", { name: "Todo listo para arrancar" })).toBeTruthy();
     expect(within(board()).getByRole("heading", { name: "Semilla" })).toBeTruthy();
-    expect(within(board()).getByText("Esta semana marcas el número a vencer.")).toBeTruthy();
+    expect(within(board()).getByText("Esta semana ponés la marca a superar.")).toBeTruthy();
     expect(within(board()).getByRole("link", { name: "Crear mi primera ruta" })).toBeTruthy();
   });
 
@@ -300,10 +303,10 @@ describe("Marcador", () => {
     open("/", null, active);
     const score = within(board());
     expect(score.getByRole("heading", { name: "Vas al día" })).toBeTruthy();
-    expect(score.getByText("Días que faltan para tu meta de la semana: 3.")).toBeTruthy();
+    expect(score.getByText(/meta de la semana: 3\./)).toBeTruthy();
     expect(score.getByRole("heading", { name: "Brote" })).toBeTruthy();
     expect(score.getByText("Conceptos dominados: 3 de 5 para llegar a Planta.")).toBeTruthy();
-    expect(score.getByText("Repasos que te faltan para ganarle: 8.")).toBeTruthy();
+    expect(score.getByText("Repasos para pasar al frente: 8.")).toBeTruthy();
     expect(score.getByText("Tu racha récord: 8 días")).toBeTruthy();
   });
 
@@ -311,13 +314,13 @@ describe("Marcador", () => {
     // El viernes, con 2 de 5 días y hoy ya hecho, quedan 2 días para los 3 que faltan.
     vi.setSystemTime(new Date(2027, 0, 8, 12));
     open("/", null, active);
-    expect(within(board()).getByRole("heading", { name: "Se te escapa la semana" })).toBeTruthy();
+    expect(within(board()).getByRole("heading", { name: "Cada día cuenta esta semana" })).toBeTruthy();
   });
 
   it("acompaña en las demás pantallas", () => {
     for (const path of ["/rutas", "/materiales", "/progreso", "/ajustes"]) {
       open(path, null, { ...active, pendingReviews: 4 });
-      const heading = within(board()).getByRole("heading", { name: "Tienes repasos esperando" });
+      const heading = within(board()).getByRole("heading", { name: "Buen momento para repasar" });
       expect(heading).toBeTruthy();
       cleanup();
     }

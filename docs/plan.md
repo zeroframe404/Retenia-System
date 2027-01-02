@@ -187,6 +187,15 @@ Resuelto por Claude, a revisar por Thomi (las reglas están en `packages/core/sr
 - Cada sección tiene su color. El azul sigue marcando lo dominado y el naranja, lo que toca hacer ahora.
 - Después Thomi pidió menos cuadrículas, «que quede como que es todo una sola cosa»: cada pantalla es una sola hoja, con el marcador arriba y el contenido sin recuadros (`styles/sheet.css`).
 
+### Tono de los textos
+
+Pedido por Thomi el 2 de enero de 2027: que los textos inviten y motiven. Aprobó los textos y el trato de «vos».
+
+- La interfaz en español habla de «vos», como el portal de Innovarh.
+- Las pantallas vacías invitan al próximo paso en vez de decir que no hay nada.
+- Se anima sin culpa, sin apuro falso y sin elogios exagerados. Se reconoce lo que de verdad pasó.
+- Los errores dicen con claridad qué falló y qué hacer, y cada botón dice qué hace.
+
 ## Fases
 
 Son nueve fases, y desde la 2 ya puedes estudiar con Retenia a diario. Cada sub-fase es un pull request con sus pruebas. Una fase se cierra cuando cumple sus criterios y el CI pasa en Ubuntu y Windows.

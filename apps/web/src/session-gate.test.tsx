@@ -98,9 +98,9 @@ describe("SessionGate", () => {
   });
 
   it.each([
-    [401, "El usuario o la contraseña no coinciden."],
+    [401, /El usuario o la contraseña no coinciden/],
     [429, /Demasiados intentos/],
-    [500, /el servidor no responde bien/],
+    [500, /El servidor no está respondiendo bien/],
   ])("explica el error %i y deja volver a probar", async (status, message) => {
     answer(401, { error: "no_session" });
     open();
