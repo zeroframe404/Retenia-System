@@ -314,7 +314,9 @@ describe("Marcador", () => {
     // El viernes, con 2 de 5 días y hoy ya hecho, quedan 2 días para los 3 que faltan.
     vi.setSystemTime(new Date(2027, 0, 8, 12));
     open("/", null, active);
-    expect(within(board()).getByRole("heading", { name: "Cada día cuenta esta semana" })).toBeTruthy();
+    expect(
+      within(board()).getByRole("heading", { name: "Cada día cuenta esta semana" }),
+    ).toBeTruthy();
   });
 
   it("acompaña en las demás pantallas", () => {
